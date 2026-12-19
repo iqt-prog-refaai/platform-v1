@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدرس 4-2: تصميم المعلومات وتجربة المستخدم للمواقع الإلكترونية | درس تفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-main: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --accent-primary: #0284C7;
+      --accent-primary-hover: #0369A1;
+      --accent-primary-soft: #E0F2FE;
+
+      --crap-c: #0284C7;
+      --crap-r: #7C3AED;
+      --crap-a: #059669;
+      --crap-p: #D97706;
+
+      --semantic-nominal: #059669;
+      --semantic-nominal-soft: #ECFDF5;
+      --semantic-nominal-border: #A7F3D0;
+
+      --semantic-warning: #D97706;
+      --semantic-warning-soft: #FFFBEB;
+      --semantic-warning-border: #FDE68A;
+
+      --semantic-danger: #DC2626;
+      --semantic-danger-soft: #FEF2F2;
+      --semantic-danger-border: #FECACA;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar Contract: 1-row, 3-zone */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.75rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand-wordmark {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.4rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .top-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .top-nav a:hover,
+    .top-nav a.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .top-cta {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .top-cta:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    /* Container & Layout */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .metadata-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 1rem;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      max-width: 75ch;
+      margin-bottom: 1.75rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .info-block {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .info-block h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .info-block ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .info-block li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      position: relative;
+      padding-right: 1rem;
+    }
+
+    .info-block li::before {
+      content: "•";
+      position: absolute;
+      right: 0;
+      color: var(--accent-primary);
+      font-weight: 800;
+    }
+
+    .key-question-banner {
+      margin-top: 1.25rem;
+      background: var(--accent-primary-soft);
+      border: 1px solid #BAE6FD;
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .key-question-banner strong {
+      color: #0369A1;
+      font-size: 0.96rem;
+    }
+
+    /* Section Headings */
+    .section-block {
+      margin-bottom: 3rem;
+      scroll-margin-top: 4.5rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+    }
+
+    .section-index {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.25rem;
+      display: block;
+    }
+
+    .section-title {
+      font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.5rem;
+    }
+
+    .section-desc {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      max-width: 74ch;
+    }
+
+    /* Surfaces & Grids */
+    .surface-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.15rem;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+    }
+
+    /* Two-Zone Sandbox Layout */
+    .sandbox-layout {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1.5rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 1.65rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .sandbox-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .sandbox-stage {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      min-height: 360px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .sandbox-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Buttons & Segmented Controls */
+    .segmented-group {
+      display: flex;
+      background: var(--bg-subtle);
+      padding: 0.3rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-hairline);
+      gap: 0.3rem;
+      flex-wrap: wrap;
+    }
+
+    .seg-btn {
+      flex: 1;
+      min-width: 95px;
+      border: none;
+      background: transparent;
+      padding: 0.5rem 0.75rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), color var(--transition-fast);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      box-shadow: var(--shadow-soft);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.45rem;
+      padding: 0.58rem 1.1rem;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-outline {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-subtle);
+    }
+
+    /* Wireframe Simulator (Fig 4.2.1) */
+    .wf-browser {
+      background: #FFFFFF;
+      border: 2px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      transition: all 200ms ease;
+    }
+
+    .wf-zone {
+      border: 2px dashed #94A3B8;
+      background: #E2E8F0;
+      color: #334155;
+      border-radius: 6px;
+      padding: 0.7rem 0.9rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 180ms ease;
+    }
+
+    .wf-zone:hover {
+      border-color: var(--accent-primary);
+      transform: translateY(-1px);
+    }
+
+    .wf-zone.selected {
+      border-style: solid;
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: #0369A1;
+    }
+
+    .wf-body-split {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 0.6rem;
+    }
+
+    @media (max-width: 600px) {
+      .wf-body-split {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Visual-mode override for Wireframe vs Final Design comparison */
+    .wf-browser.visual-mode {
+      border-color: #0284C7;
+      background: #F8FAFC;
+    }
+
+    .wf-browser.visual-mode .wf-zone {
+      border-style: solid;
+      border-width: 1px;
+    }
+
+    .wf-browser.visual-mode .wf-header-zone {
+      background: #0F172A;
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .wf-browser.visual-mode .wf-nav-zone {
+      background: #0284C7;
+      color: #FFFFFF;
+      border-color: #0284C7;
+    }
+
+    .wf-browser.visual-mode .wf-main-zone {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #CBD5E1;
+      text-align: right;
+    }
+
+    .wf-browser.visual-mode .wf-side-zone {
+      background: #FFFBEB;
+      color: #92400E;
+      border-color: #FDE68A;
+      text-align: right;
+    }
+
+    .wf-browser.visual-mode .wf-footer-zone {
+      background: #1E293B;
+      color: #E2E8F0;
+      border-color: #1E293B;
+    }
+
+    /* CRAP Interactive Toggle Cards */
+    .crap-toggle-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: all var(--transition-fast);
+    }
+
+    .crap-toggle-card.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .crap-preview-box {
+      background: #FFFFFF;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 1rem;
+    }
+
+    .crap-mini-panel {
+      border: 1px solid var(--border-hairline);
+      border-radius: 8px;
+      padding: 0.9rem;
+      background: var(--bg-canvas);
+      transition: all 200ms ease;
+    }
+
+    /* Tables */
+    .data-table-wrapper {
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+      font-size: 0.92rem;
+    }
+
+    .data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+
+    .data-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* UCD Cycle Steps */
+    .ucd-cycle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 0.85rem;
+      margin: 1.25rem 0;
+    }
+
+    .ucd-step {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .ucd-step:hover,
+    .ucd-step.active {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    /* Callouts & Reveal */
+    .callout-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .callout-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .callout-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .reveal-content {
+      display: none;
+      margin-top: 0.9rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      font-size: 0.93rem;
+      line-height: 1.7;
+    }
+
+    .reveal-content.open {
+      display: block;
+    }
+
+    /* Interactive Rows & Quiz */
+    .classify-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      padding: 0.85rem 1rem;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .classify-feedback {
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-top: 0.35rem;
+      width: 100%;
+      display: none;
+    }
+
+    .quiz-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.85rem;
+    }
+
+    .quiz-opt-btn {
+      text-align: right;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-canvas);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: background-color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .quiz-opt-btn:hover {
+      background: var(--bg-subtle);
+    }
+
+    .quiz-opt-btn.correct {
+      background: var(--semantic-nominal-soft);
+      border-color: var(--semantic-nominal);
+      color: #065F46;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      background: var(--semantic-danger-soft);
+      border-color: var(--semantic-danger);
+      color: #991B1B;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: none;
+      padding: 0.65rem 0.9rem;
+      border-radius: var(--radius-sm);
+      line-height: 1.65;
+    }
+
+    .blank-select {
+      padding: 0.25rem 0.6rem;
+      border-radius: 6px;
+      border: 1.5px solid var(--accent-primary);
+      background: var(--bg-surface);
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0.2rem;
+    }
+
+    footer {
+      margin-top: 4rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar Contract: Zone 1 (Brand) | Zone 2 (5 Single-Line Links) | Zone 3 (1 Primary CTA) -->
+  <header class="top-bar">
+    <a href="#top" class="brand-wordmark">الدرس 4-2: تصميم المعلومات وتجربة المستخدم</a>
+    <nav class="top-nav" aria-label="أقسام الدرس">
+      <a href="#sec-persona" class="active">الشخصية والهيكل</a>
+      <a href="#sec-crap">مبادئ CRAP</a>
+      <a href="#sec-ucd">التصميم للمستخدم</a>
+      <a href="#sec-engineer">فكّر كمهندس</a>
+      <a href="#sec-exercises">التدريبات والامتحان</a>
+    </nav>
+    <a href="#sec-exercises" class="top-cta">اختبر فهمك</a>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- HERO & LESSON MAP (Pages 74-75) -->
+    <section class="hero-section">
+      <div class="metadata-line">
+        <span>الوحدة الرابعة: التصميم وتجربة المستخدم</span>
+        <span aria-hidden="true">·</span>
+        <span>الدرس 4-2</span>
+        <span aria-hidden="true">·</span>
+        <span class="tabular-nums">صفحات الكتاب 74 – 80</span>
+      </div>
+
+      <h1 class="hero-title">تصميم المعلومات وتجربة المستخدم للمواقع الإلكترونية</h1>
+      <p class="hero-lead">
+        في الدرس 4-1 اخترت الوسيلة وفق الغرض والجمهور. وعندما تكون الوسيلة <strong>موقعاً إلكترونياً</strong>، تبدأ الخطوة التالية بفهم المستخدم وتنظيم المعلومات حول احتياجاته. قد يبدو الموقع منطقياً لمصممه لكنه يربك زواره؛ لذلك يجب أن يعتمد التصميم على <strong>فهم المستخدم واحتياجاته وسياق استخدامه</strong>، لا على ذوق المصمم فقط.
+      </p>
+
+      <div class="hero-grid">
+        <div class="info-block">
+          <h3>أهداف التعلم (ص 74)</h3>
+          <ul>
+            <li>أنشئ وصفاً مناسباً لمستخدم مستهدف استناداً إلى احتياجات أو بيانات ذات صلة.</li>
+            <li>استخدم مخططاً هيكلياً لتنظيم المعلومات قبل التصميم البصري النهائي.</li>
+            <li>طبّق مبادئ <span class="mono">CRAP</span> لتبرير قرارات تصميمية.</li>
+            <li>قيّم قراراً تصميمياً من منظور قابلية الاستخدام وإمكانية الوصول.</li>
+          </ul>
+        </div>
+
+        <div class="info-block">
+          <h3>خريطة الدرس والمفاهيم الأساسية (ص 75)</h3>
+          <ul>
+            <li><strong>الفكرة الأساسية:</strong> يبدأ تصميم الويب الجيد من المستخدم: <strong>شخصية المستخدم</strong> توضح من هو المستخدم، و<strong>المخطط الهيكلي</strong> يحدد مكان كل عنصر، ومبادئ <strong>CRAP</strong> تجعل الصفحة واضحة، و<strong>التصميم المتمحور حول المستخدم</strong> يبقي كل قرار في صالح المستخدم.</li>
+            <li><strong>المفاهيم:</strong> شخصية المستخدم (<span class="mono">Persona</span>) · المخطط الهيكلي (<span class="mono">Wireframe</span>) · التباين / التكرار · المحاذاة / التقارب · التصميم المتمحور حول المستخدم (<span class="mono">UCD</span>).</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="key-question-banner">
+        <strong>السؤال الرئيسي: كيف يخطط المصممون لموقع إلكتروني حول مستخدميه، وما المبادئ التي تجعل الصفحة واضحة وسهلة الاستخدام؟</strong>
+        <button type="button" class="btn btn-outline" onclick="toggleReveal('mainQuestionAnswer')">إظهار إجابة السؤال الرئيسي (ص 79)</button>
+      </div>
+      <div id="mainQuestionAnswer" class="reveal-content" style="background:#FFFFFF; padding:1rem; border-radius:8px; border:1px solid var(--border-hairline); margin-top:0.75rem;">
+        <strong>إجابة السؤال الرئيسي (ص 79):</strong> يجعل <strong>التصميم المتمحور حول المستخدم (UCD)</strong> فهم احتياجات المستخدم وسياق الاستخدام أساساً للقرارات، ثم يتطور الحل بالاختبار والتحسين. ويمكن للفريق استخدام <strong>شخصية مستخدم</strong> مبنية على بحث أو بيانات لتلخيص نوع من المستخدمين، و<strong>مخطط هيكلي</strong> لتحديد أماكن العناصر وأولوياتها، ومبادئ بصرية مثل <strong>التباين والتكرار والمحاذاة والتقارب (CRAP)</strong> لتنظيم الشكل. وتبقى <strong>قابلية الاستخدام</strong> و<strong>إمكانية الوصول</strong> هدفين مستقلين يحتاجان اختباراً ومعايير مناسبة، ولا تكفي المبادئ البصرية وحدها لتحقيقهما.
+      </div>
+    </section>
+
+    <!-- SECTION 01: PERSONA & WIREFRAME (Pages 75-76) -->
+    <section id="sec-persona" class="section-block">
+      <div class="section-header">
+        <span class="section-index">01. شخصية المستخدم والمخطط الهيكلي (ص 75 – 76)</span>
+        <h2 class="section-title">افهم «مَن» المستخدم، وحدد «أين» المعلومات قبل الألوان والخطوط</h2>
+        <p class="section-desc">
+          قبل اختيار أي لون أو خط أو زخرفة، يبدأ المصمم بفهم نوع المستخدم المستهدف (شخصية المستخدم)، ثم يرتب مواضع المعلومات وأولوياتها في مخطط هيكلي بسيط.
+        </p>
+      </div>
+
+      <!-- 2 Key Concept Cards -->
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="surface-card">
+          <div class="metadata-line">
+            <span style="color:var(--accent-primary); font-weight:800;">1 · شخصية المستخدم</span>
+            <span>·</span>
+            <span class="mono">Persona</span>
+          </div>
+          <h3 style="font-size:1.15rem; margin-bottom:0.55rem;">تمثيل لنمط من المستخدمين مبني على بحث أو بيانات</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem; font-size:0.93rem; color:var(--text-secondary);">
+            <li>• تُبنى قدر الإمكان على <strong>بحث أو بيانات</strong> عن أهداف المستخدمين واحتياجاتهم وسلوكهم وسياقهم وتحدياتهم.</li>
+            <li>• تُضاف معلومات مثل <strong>العمر أو المهنة فقط إذا كانت مهمة للتصميم</strong> (ولا تشمل تفاصيل تقنية غير متعلقة بالمستخدم كأداء خادم الموقع).</li>
+            <li>• تساعد الفريق على مناقشة احتياجات نمط من المستخدمين بدل الاعتماد على <strong>الافتراضات الشخصية</strong>، <strong>لكنها ليست خطوة إلزامية في كل مشروع</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="surface-card">
+          <div class="metadata-line">
+            <span style="color:var(--crap-r); font-weight:800;">2 · المخطط الهيكلي</span>
+            <span>·</span>
+            <span class="mono">Wireframe</span>
+          </div>
+          <h3 style="font-size:1.15rem; margin-bottom:0.55rem;">مخطط للتخطيط قبل إضافة أي لون أو زخرفة</h3>
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.5rem; font-size:0.93rem; color:var(--text-secondary);">
+            <li>• مخطط أولي يساعد على <strong>تحديد أماكن العناصر وأولوياتها</strong>، ويستخدم غالباً تفاصيل بصرية قليلة حتى يركز الفريق على <strong>البنية</strong> قبل التصميم البصري النهائي.</li>
+            <li>• يتيح النظر في «توزيع المعلومات ومواضعها» بمعزل عن التصميم البصري.</li>
+            <li>• إذا حُددت الزخارف كالألوان والخطوط أولاً، تميل النقاشات للانجراف نحو <strong>التفضيلات الشخصية في المظهر</strong>؛ لذا فإن تحديد مكان وأولوية المعلومات أولاً يسهّل على <strong>أصحاب المصلحة الوصول إلى اتفاق</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Lab 1: Wireframe Explorer (Fig 4.2.1) -->
+      <div class="sandbox-layout">
+        <div class="sandbox-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+            <strong style="font-size:0.95rem;">مختبر تفاعلي (شكل 4.2.1): الإطار السلكي (Wireframe) مقابل التصميم البصري</strong>
+            <div class="segmented-group" style="padding:0.2rem;">
+              <button type="button" class="seg-btn active" id="wfModeWireBtn" onclick="setWireframeMode('wire')">مخطط هيكلي (بدون ألوان)</button>
+              <button type="button" class="seg-btn" id="wfModeVisualBtn" onclick="setWireframeMode('visual')">تصميم بصري نهائي</button>
+            </div>
+          </div>
+
+          <!-- Interactive Fig 4.2.1 Wireframe Canvas -->
+          <div id="wfBrowserCanvas" class="wf-browser">
+            <div class="wf-zone wf-header-zone selected" id="wf-header" onclick="selectWfZone('header')">
+              <strong>الرأس (Header)</strong>
+              <div style="font-size:0.8rem; opacity:0.85;">الشعار / اسم الموقع</div>
+            </div>
+            <div class="wf-zone wf-nav-zone" id="wf-nav" onclick="selectWfZone('nav')">
+              <strong>التنقل (Navigation)</strong>
+              <div style="font-size:0.8rem; opacity:0.85;">القائمة الرئيسية والروابط</div>
+            </div>
+            <div class="wf-body-split">
+              <div class="wf-zone wf-main-zone" id="wf-main" onclick="selectWfZone('main')" style="min-height:130px; display:flex; flex-direction:column; justify-content:center;">
+                <strong>المحتوى الرئيسي (Main Content)</strong>
+                <div style="font-size:0.82rem; opacity:0.85; margin-top:4px;">المقالات، المنتجات، المعلومات الرئيسية التي يبحث عنها المستخدم</div>
+              </div>
+              <div class="wf-zone wf-side-zone" id="wf-side" onclick="selectWfZone('side')" style="min-height:130px; display:flex; flex-direction:column; justify-content:center;">
+                <strong>الشريط الجانبي (Sidebar)</strong>
+                <div style="font-size:0.82rem; opacity:0.85; margin-top:4px;">المعلومات ذات الصلة، الإعلانات</div>
+              </div>
+            </div>
+            <div class="wf-zone wf-footer-zone" id="wf-footer" onclick="selectWfZone('footer')">
+              <strong>تذييل الصفحة (Footer)</strong>
+              <div style="font-size:0.8rem; opacity:0.85;">حقوق المؤلف، معلومات التواصل، الروابط ذات الصلة</div>
+            </div>
+          </div>
+
+          <div style="font-size:0.82rem; color:var(--text-muted); text-align:center;">
+            تُظهر الإطارات السلكية (<span class="mono">Wireframes</span>) الهيكل وتخطيط المعلومات، تاركةً التصميم البصري لمرحلة لاحقة (شكل 4.2.1 ص 76).
+          </div>
+        </div>
+
+        <div class="sandbox-controls">
+          <div style="background:var(--bg-subtle); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:1.1rem;">
+            <div style="font-size:0.78rem; color:var(--text-muted); font-weight:700; margin-bottom:0.25rem;">المنطقة المختارة في المخطط الهيكلي:</div>
+            <strong id="wfInfoTitle" style="font-size:1.02rem; color:var(--accent-primary); display:block; margin-bottom:0.4rem;">الرأس (الشعار / اسم الموقع)</strong>
+            <p id="wfInfoDesc" style="font-size:0.9rem; color:var(--text-secondary);">
+              يُوضع في أعلى الصفحة ليعرف الزائر فوراً هوية الموقع الذي يتصفحه بمجرد فتح الصفحة.
+            </p>
+          </div>
+
+          <div id="wfModeExplanation" style="background:var(--semantic-nominal-soft); border:1px solid var(--semantic-nominal-border); border-radius:var(--radius-md); padding:0.95rem; font-size:0.88rem; color:#065F46;">
+            <strong>وضع المخطط الهيكلي:</strong> غياب الألوان والخطوط المزخرفة يجعل الفريق وأصحاب المصلحة يركزون على السؤال الأهم: «هل مكان كل معلومة وأولويتها مناسب للمستخدم؟».
+          </div>
+
+          <!-- Pause and Think (Page 76) -->
+          <div class="callout-box" style="margin-top:0;">
+            <div class="callout-header">
+              <span class="callout-title">💡 توقف وفكّر (ص 76)</span>
+              <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.8rem;" onclick="toggleReveal('think76')">إظهار الحل</button>
+            </div>
+            <p style="font-size:0.9rem; color:var(--text-secondary); margin-top:0.5rem;">
+              لماذا يُحدَّد مكان المعلومات (المخطط الهيكلي) قبل اختيار الألوان والخطوط؟
+            </p>
+            <div id="think76" class="reveal-content">
+              لأنه إذا حُددت الزخارف كالألوان والخطوط أولاً، تميل النقاشات إلى الانجراف نحو <strong>التفضيلات الشخصية في المظهر</strong>، بينما تحديد مكان وأولوية المعلومات أولاً يركّز النقاش على <strong>البنية واحتياجات المستخدم</strong> ويسهّل على أصحاب المصلحة الوصول إلى اتفاق.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 02: CRAP PRINCIPLES + INTERACTIVE LAB 2 (Page 76) -->
+    <section id="sec-crap" class="section-block">
+      <div class="section-header">
+        <span class="section-index">02. المبادئ الأربعة للتصميم — مبادئ CRAP (ص 76)</span>
+        <h2 class="section-title">التباين، والتكرار، والمحاذاة، والتقارب: كيف تجعل الصفحة واضحة؟</h2>
+        <p class="section-desc">
+          تساعد المبادئ البصرية الأربعة الآتية على تنظيم الشكل وجعل الصفحة أسهل للفهم، <strong>لكنها لا تحل محل معايير قابلية الاستخدام أو إمكانية الوصول</strong>.
+        </p>
+      </div>
+
+      <!-- Textbook Table (Page 76) -->
+      <div class="data-table-wrapper" style="margin-bottom: 1.5rem;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المبدأ (<span class="mono">CRAP</span>)</th>
+              <th>الوصف (الغرض)</th>
+              <th>تقنيات وأمثلة محددة من الكتاب (ص 76)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong style="color:var(--crap-c);">C · التباين (Contrast)</strong></td>
+              <td>جعل أولوية المعلومات واضحة وإبراز أهم العناصر فوراً.</td>
+              <td>• اجعل العناوين واضحة مقارنة بالنص.<br>• استخدم تبايناً واضحاً للأزرار المهمة مع مراعاة سهولة القراءة وعدم الاعتماد على اللون وحده.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--crap-r);">R · التكرار (Repetition)</strong></td>
+              <td>تكرار خصائص معينة لتحقيق الاتساق في التصميم ككل، مما يتيح للمستخدمين التنقل دون تشتت.</td>
+              <td>• وحّد اللون والحجم والخط للعناوين في كل صفحة.<br>• طابق تصميم أيقونات النقاط.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--crap-a);">A · المحاذاة (Alignment)</strong></td>
+              <td>محاذاة موضع كل عنصر إلى خط أساس مشترك، مما يمنح الشاشة بأكملها نظاماً.</td>
+              <td>• حاذِ العناصر حسب اتجاه اللغة وشبكة التصميم؛ ففي العربية يكون اتجاه النص الأساسي من اليمين إلى اليسار.<br>• استخدم قواعد محاذاة متسقة.</td>
+            </tr>
+            <tr>
+              <td><strong style="color:var(--crap-p);">P · التقارب (Proximity)</strong></td>
+              <td>وضع المعلومات المرتبطة قريبة من بعضها حتى تُدرَك كمجموعة واحدة من أول نظرة.</td>
+              <td>• اجمع صور المنتجات وأسماءها وأسعارها معاً.<br>• اترك مسافات مناسبة (هوامش) بين العناصر.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Lab 2: Live CRAP Simulator (Fig 4.2.2) -->
+      <div class="sandbox-layout">
+        <div class="sandbox-stage">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.6rem;">
+            <strong style="font-size:0.95rem;">مختبر تفاعلي (شكل 4.2.2): جرّب تفعيل مبادئ CRAP وشاهد الفرق حيّاً</strong>
+            <div style="display:flex; gap:0.45rem;">
+              <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.8rem;" onclick="setAllCrap(false)">✗ عرض التصميم السيئ</button>
+              <button type="button" class="btn btn-primary" style="padding:0.35rem 0.75rem; font-size:0.8rem;" onclick="setAllCrap(true)">✓ تطبيق كل مبادئ CRAP</button>
+            </div>
+          </div>
+
+          <!-- 4 Live Mini-Panels mirroring Figure 4.2.2 -->
+          <div class="crap-preview-box">
+            <!-- Panel 1: Contrast -->
+            <div class="crap-mini-panel" id="demo-contrast">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--crap-c); margin-bottom:0.45rem;">C · التباين (إبراز المهم)</div>
+              <div id="demo-c-title">أخبار اليوم</div>
+              <div id="demo-c-body">تفاصيل الخبر العاجل تظهر هنا بوضوح للمستخدم.</div>
+              <div id="demo-c-more">اقرأ المزيد</div>
+              <button type="button" id="demo-c-btn">اشترك الآن</button>
+            </div>
+
+            <!-- Panel 2: Repetition -->
+            <div class="crap-mini-panel" id="demo-repetition">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--crap-r); margin-bottom:0.45rem;">R · التكرار (الاتساق الموحد)</div>
+              <ul id="demo-r-list" style="list-style:none; display:flex; flex-direction:column; gap:0.35rem;"></ul>
+            </div>
+
+            <!-- Panel 3: Alignment -->
+            <div class="crap-mini-panel" id="demo-alignment">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--crap-a); margin-bottom:0.45rem;">A · المحاذاة (خط أساس مشترك)</div>
+              <div id="demo-a-rows" style="display:flex; flex-direction:column; gap:0.2rem; font-size:0.84rem;"></div>
+            </div>
+
+            <!-- Panel 4: Proximity -->
+            <div class="crap-mini-panel" id="demo-proximity">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--crap-p); margin-bottom:0.45rem;">P · التقارب (تجميع ذي الصلة)</div>
+              <div id="demo-p-items" style="font-size:0.85rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sandbox-controls">
+          <div>
+            <h3 style="font-size:1rem; font-weight:800; margin-bottom:0.3rem;">شغّل أو أوقف كل مبدأ على حدة:</h3>
+            <p style="font-size:0.86rem; color:var(--text-muted);">اضغط على أي مبدأ لمقارنة حالته «الجيدة ✓» مع حالته «السيئة ✗»:</p>
+          </div>
+
+          <div class="crap-toggle-card active" id="toggle-c" onclick="toggleCrap('c')">
+            <div>
+              <strong style="color:var(--crap-c);">C · التباين (Contrast)</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">يُبرز العناوين والأزرار المهمة</div>
+            </div>
+            <span id="state-c" style="font-size:0.8rem; font-weight:800; color:var(--semantic-nominal);">✓ مفعّل</span>
+          </div>
+
+          <div class="crap-toggle-card active" id="toggle-r" onclick="toggleCrap('r')">
+            <div>
+              <strong style="color:var(--crap-r);">R · التكرار (Repetition)</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">يوحّد أنماط الأيقونات والعناوين</div>
+            </div>
+            <span id="state-r" style="font-size:0.8rem; font-weight:800; color:var(--semantic-nominal);">✓ مفعّل</span>
+          </div>
+
+          <div class="crap-toggle-card active" id="toggle-a" onclick="toggleCrap('a')">
+            <div>
+              <strong style="color:var(--crap-a);">A · المحاذاة (Alignment)</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">ينظّم الحواف اليمنى للنص العربي</div>
+            </div>
+            <span id="state-a" style="font-size:0.8rem; font-weight:800; color:var(--semantic-nominal);">✓ مفعّل</span>
+          </div>
+
+          <div class="crap-toggle-card active" id="toggle-p" onclick="toggleCrap('p')">
+            <div>
+              <strong style="color:var(--crap-p);">P · التقارب (Proximity)</strong>
+              <div style="font-size:0.8rem; color:var(--text-muted);">يجمّع كل منتج مع سعره ويفصله عن غيره</div>
+            </div>
+            <span id="state-p" style="font-size:0.8rem; font-weight:800; color:var(--semantic-nominal);">✓ مفعّل</span>
+          </div>
+
+          <!-- Pause and Think (Page 77) -->
+          <div class="callout-box" style="margin-top:0;">
+            <div class="callout-header">
+              <span class="callout-title">💡 توقف وفكّر (ص 77)</span>
+              <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.8rem;" onclick="toggleReveal('think77')">إظهار الحل</button>
+            </div>
+            <p style="font-size:0.89rem; color:var(--text-secondary); margin-top:0.45rem;">
+              أي مبدأ يجمع العناصر المرتبطة معاً، وأيّها يجعل العنصر الأهم بارزاً؟
+            </p>
+            <div id="think77" class="reveal-content">
+              • المبدأ الذي يجمع العناصر المرتبطة معاً: <strong>التقارب (Proximity)</strong>.<br>
+              • المبدأ الذي يجعل العنصر الأهم بارزاً: <strong>التباين (Contrast)</strong>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 03: UCD, USABILITY, ACCESSIBILITY & SOLVED EXAMPLE (Pages 77-78) -->
+    <section id="sec-ucd" class="section-block">
+      <div class="section-header">
+        <span class="section-index">03. التصميم المتمحور حول المستخدم (UCD) والمثال المحلول (ص 77 – 78)</span>
+        <h2 class="section-title">التصميم المتمحور حول المستخدم (<span class="mono">User-Centered Design</span>)</h2>
+        <p class="section-desc">
+          نهج يجعل <strong>فهم المستخدمين واحتياجاتهم وسياق استخدامهم أساساً لقرارات التصميم</strong> — لا راحة المنشئ أو المطور. انقر على مراحل دورة <span class="mono">UCD</span> لاستكشافها:
+        </p>
+      </div>
+
+      <!-- Interactive UCD Cycle -->
+      <div class="ucd-cycle-grid">
+        <div class="ucd-step active" id="ucd-1" onclick="selectUcdStep(1)">
+          <div class="mono" style="font-size:0.78rem; color:var(--accent-primary); font-weight:700;">المرحلة 01</div>
+          <strong style="display:block; margin-top:0.2rem;">فهم المستخدم والسياق</strong>
+        </div>
+        <div class="ucd-step" id="ucd-2" onclick="selectUcdStep(2)">
+          <div class="mono" style="font-size:0.78rem; color:var(--accent-primary); font-weight:700;">المرحلة 02</div>
+          <strong style="display:block; margin-top:0.2rem;">تنظيم المعلومات</strong>
+        </div>
+        <div class="ucd-step" id="ucd-3" onclick="selectUcdStep(3)">
+          <div class="mono" style="font-size:0.78rem; color:var(--accent-primary); font-weight:700;">المرحلة 03</div>
+          <strong style="display:block; margin-top:0.2rem;">تصميم الحل</strong>
+        </div>
+        <div class="ucd-step" id="ucd-4" onclick="selectUcdStep(4)">
+          <div class="mono" style="font-size:0.78rem; color:var(--accent-primary); font-weight:700;">المرحلة 04</div>
+          <strong style="display:block; margin-top:0.2rem;">الاختبار مع المستخدمين</strong>
+        </div>
+        <div class="ucd-step" id="ucd-5" onclick="selectUcdStep(5)">
+          <div class="mono" style="font-size:0.78rem; color:var(--accent-primary); font-weight:700;">المرحلة 05</div>
+          <strong style="display:block; margin-top:0.2rem;">تكرار التحسين</strong>
+        </div>
+      </div>
+
+      <div id="ucdStepDetail" class="surface-card" style="margin-bottom:1.5rem; background:var(--bg-subtle);">
+        <strong id="ucdDetailTitle" style="color:var(--accent-primary); display:block; margin-bottom:0.3rem;">1. فهم ما يحتاجه المستخدم والمهمة والظروف</strong>
+        <p id="ucdDetailText" style="font-size:0.93rem; color:var(--text-secondary);">
+          يبدأ التصميم بفهم ما يحتاجه المستخدم، والمهمة التي يريد إنجازها، والظروف التي سيستخدم فيها الموقع. وشخصية المستخدم أداة ممكنة ضمن هذه العملية وليست شرطاً دائماً.
+        </p>
+      </div>
+
+      <!-- Usability vs Accessibility Cards -->
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <div class="surface-card">
+          <div class="metadata-line">
+            <span style="color:var(--semantic-nominal); font-weight:800;">هدف مستقل (1)</span>
+            <span>·</span>
+            <span class="mono">Usability</span>
+          </div>
+          <h3 style="font-size:1.12rem; margin-bottom:0.45rem;">قابلية الاستخدام</h3>
+          <p style="font-size:0.93rem; color:var(--text-secondary);">
+            مدى <strong>سهولة وفاعلية إنجاز المهمة</strong> واستخدام المستخدمين للموقع دون ارتباك أو خطوات معقدة.
+          </p>
+        </div>
+
+        <div class="surface-card">
+          <div class="metadata-line">
+            <span style="color:var(--accent-primary); font-weight:800;">هدف مستقل (2)</span>
+            <span>·</span>
+            <span class="mono">Accessibility</span>
+          </div>
+          <h3 style="font-size:1.12rem; margin-bottom:0.45rem;">إمكانية الوصول الرقمي</h3>
+          <p style="font-size:0.93rem; color:var(--text-secondary);">
+            تصميم المحتوى والواجهة بحيث يمكن <strong>لأصحاب القدرات والاحتياجات المختلفة استخدامها، بمن فيهم الأشخاص ذوو الإعاقة</strong> (مثل التباين الكافي، دعم لوحة المفاتيح، والنص البديل للصور).
+          </p>
+        </div>
+      </div>
+
+      <!-- Key Takeaway Banner (Page 77) -->
+      <div style="background:var(--semantic-warning-soft); border:1px solid var(--semantic-warning-border); border-radius:var(--radius-md); padding:1.1rem 1.35rem; margin-bottom:1.5rem;">
+        <strong style="color:#92400E; display:block; margin-bottom:0.3rem;">الفكرة الرئيسة (ص 77):</strong>
+        <p style="font-size:0.95rem; color:#78350F;">
+          <strong>صمّم انطلاقاً من المستخدم:</strong> تخيّل المستخدم (شخصية المستخدم)، وخطّط للتخطيط قبل المظهر (المخطط الهيكلي)، وطبّق التباين والتكرار والمحاذاة والتقارب، وأبقِ كل قرار مرتكزاً على المستخدم.
+        </p>
+      </div>
+
+      <!-- Interactive Solved Example (Pages 77-78) -->
+      <div class="surface-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1rem;">
+          <h3 style="font-size:1.15rem; font-weight:800;">✎ مثال محلول تفاعلي (ص 77 – 78)</h3>
+          <button type="button" class="btn btn-outline" style="font-size:0.82rem; padding:0.4rem 0.8rem;" onclick="toggleReveal('solvedExampleFull')">عرض الحل الكامل من الكتاب (ص 78)</button>
+        </div>
+
+        <p style="font-size:0.92rem; font-weight:700; margin-bottom:0.75rem;">
+          (1) ضع علامة (○) إذا كانت العبارة صحيحة أو (×) إذا كانت خاطئة:
+        </p>
+
+        <div class="classify-row">
+          <span><strong>أ.</strong> شخصية المستخدم تمثيل لنمط من المستخدمين يستند قدر الإمكان إلى بحث أو بيانات عن أهدافهم واحتياجاتهم.</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('a', true)">○ صحيحة</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('a', false)">× خاطئة</button>
+          </div>
+          <div id="solved-tf-a" class="classify-feedback"></div>
+        </div>
+
+        <div class="classify-row">
+          <span><strong>ب.</strong> المخطط الهيكلي هو تصميم بنسخته النهائية يتضمن الألوان والزخارف التصميمية.</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('b', true)">○ صحيحة</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('b', false)">× خاطئة</button>
+          </div>
+          <div id="solved-tf-b" class="classify-feedback"></div>
+        </div>
+
+        <div class="classify-row">
+          <span><strong>جـ.</strong> «التقارب» في المبادئ الأربعة للتصميم يعني تجميع المعلومات المرتبطة قريبة من بعضها.</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('c', true)">○ صحيحة</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('c', false)">× خاطئة</button>
+          </div>
+          <div id="solved-tf-c" class="classify-feedback"></div>
+        </div>
+
+        <div class="classify-row">
+          <span><strong>د.</strong> التصميم المتمحور حول المستخدم هو نهج تصميم يعطي الأولوية لراحة المنشئ.</span>
+          <div style="display:flex; gap:0.4rem;">
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('d', true)">○ صحيحة</button>
+            <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem;" onclick="checkSolvedTF('d', false)">× خاطئة</button>
+          </div>
+          <div id="solved-tf-d" class="classify-feedback"></div>
+        </div>
+
+        <div id="solvedExampleFull" class="reveal-content">
+          <strong>✓ الحل من الكتاب (ص 78):</strong><br>
+          <strong>(1) صح أم خطأ:</strong><br>
+          • <strong>أ:</strong> تعريف صحيح للشخصية النموذجية. لذلك (○).<br>
+          • <strong>ب:</strong> المخطط الهيكلي هو مخطط لتحديد مكان وأولوية المعلومات، دون تضمين الألوان أو الزخارف التصميمية. لذلك (×).<br>
+          • <strong>جـ:</strong> تعريف صحيح للتقارب. لذلك (○).<br>
+          • <strong>د:</strong> التصميم المتمحور حول المستخدم هو نهج تصميم من منظور المستخدم (لا راحة المنشئ). لذلك (×).<br>
+          <strong>(2) مطابقة الوصف (1–4) بالمبدأ التصميمي الأنسب:</strong><br>
+          1 (إبراز المعلومات المهمة والإشارة بصرياً إلى الأولوية) ⟵ <strong>أ. التباين</strong> | 2 (تكرار نفس النمط لإعطاء مظهر موحد) ⟵ <strong>ب. التكرار</strong> | 3 (محاذاة مواضع العناصر لإعطاء مظهر منظم) ⟵ <strong>جـ. المحاذاة</strong> | 4 (تجميع المعلومات المرتبطة قريبة من بعضها) ⟵ <strong>د. التقارب</strong>.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 04: THINK LIKE AN ENGINEER & APPLY (Page 79) -->
+    <section id="sec-engineer" class="section-block">
+      <div class="section-header">
+        <span class="section-index">04. فكّر كمهندس: ابحث ثم قرّر + طبّق ما تعلمته (ص 79)</span>
+        <h2 class="section-title">مختبر تصميم موقع العيادة المجتمعية وصفحة نتائج المدرسة</h2>
+        <p class="section-desc">
+          عيادة مجتمعية في مدينتك تريد موقعاً إلكترونياً بسيطاً حتى يتمكن المرضى من معرفة ساعات العمل والخدمات والاتجاهات. أنت تقود عملية التصميم عبر 3 خطوات هندسية:
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <!-- Step 1: Interactive Frequency Table -> Wireframe Priority -->
+        <div class="surface-card">
+          <h3 style="font-size:1.06rem; font-weight:800; margin-bottom:0.45rem;">1 · اجمع البيانات (جدول تكراري تفاعلي)</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:0.9rem;">
+            سألت زملاءك: «لو كنت ستفتح موقعاً لعيادة مجتمعية، ما أول شيء ستبحث عنه؟». عدّل عدد الأصوات وشاهد كيف يعيد المخطط الهيكلي ترتيب الأقسام تلقائياً من الأعلى أولوية:
+          </p>
+
+          <div id="clinicPollControls" style="display:flex; flex-direction:column; gap:0.55rem; margin-bottom:1rem;"></div>
+
+          <div style="background:var(--bg-subtle); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:0.9rem;">
+            <strong style="font-size:0.85rem; color:var(--accent-primary); display:block; margin-bottom:0.45rem;">ترتيب أقسام الصفحة الرئيسية (حسب بيانات المستخدمين):</strong>
+            <ol id="clinicPriorityList" style="padding-right:1.25rem; font-size:0.9rem; display:flex; flex-direction:column; gap:0.3rem;"></ol>
+          </div>
+        </div>
+
+        <!-- Step 2 & 3: Accessibility, Digital Access & Decision -->
+        <div class="surface-card">
+          <h3 style="font-size:1.06rem; font-weight:800; margin-bottom:0.65rem;">2 · حلّل مستخدميك (إمكانية الوصول والنفاذ الرقمي)</h3>
+
+          <div class="segmented-group" style="margin-bottom:0.85rem;">
+            <button type="button" class="seg-btn active" id="engUserBtn-vision" onclick="selectEngUser('vision')">مستخدم ضعيف البصر (إمكانية الوصول)</button>
+            <button type="button" class="seg-btn" id="engUserBtn-net" onclick="selectEngUser('net')">بلا إنترنت منزلي (النفاذ الرقمي)</button>
+          </div>
+
+          <div id="engUserDetail" style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:var(--radius-md); padding:0.95rem; font-size:0.9rem; color:var(--text-secondary); margin-bottom:1.1rem;"></div>
+
+          <div style="background:var(--bg-canvas); border:1px solid var(--border-strong); border-radius:var(--radius-md); padding:1rem;">
+            <strong style="font-size:0.92rem; display:block; margin-bottom:0.5rem;">3 · قرّر بناءً على بياناتك (ص 79):</strong>
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              <button type="button" class="quiz-opt-btn" onclick="selectClinicDesignDecision('colors', this)">☐ ابدأ باختيار الألوان والخطوط</button>
+              <button type="button" class="quiz-opt-btn" onclick="selectClinicDesignDecision('user', this)">☑ ابدأ من المستخدم، ثم صمّم</button>
+            </div>
+            <div id="clinicDesignDecisionFb" class="quiz-feedback"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Apply What You Learned (Page 79) -->
+      <div class="callout-box" style="margin-top:1.5rem;">
+        <div class="callout-header">
+          <span class="callout-title">🏫 طبّق ما تعلمته (ص 79): إعادة تصميم صفحة نتائج مدرسة مزدحمة</span>
+          <button type="button" class="btn btn-outline" style="padding:0.35rem 0.75rem; font-size:0.82rem;" onclick="toggleReveal('schoolApplyAns')">إظهار الإجابة النموذجية</button>
+        </div>
+        <p style="font-size:0.92rem; color:var(--text-secondary); margin-top:0.5rem;">
+          تريد مدرسة إعادة تصميم صفحة نتائجها المزدحمة حتى يتمكن أولياء الأمور من العثور على درجات أطفالهم بسرعة. اذكر <strong>شخصية المستخدم</strong> التي ستحددها، و<strong>قراراً واحداً خاصاً بالمخطط الهيكلي</strong>، و<strong>مبدأً واحداً من CRAP</strong> ستطبقه، وبيّن ما الذي يحسّنه كل منها.
+        </p>
+        <div id="schoolApplyAns" class="reveal-content">
+          <ul style="list-style:none; display:flex; flex-direction:column; gap:0.45rem;">
+            <li>• <strong>شخصية المستخدم (Persona):</strong> ولي أمر مشغول يتصفح الموقع من هاتفه المحمول ويريد الوصول السريع لدرجات ابنه في الفصل الحالي دون تشتت بين الإعلانات القديمة. <em>(يحسّن: تحديد الهدف الأساسي وسياق الاستخدام بدقة).</em></li>
+            <li>• <strong>قرار المخطط الهيكلي (Wireframe):</strong> وضع مربع «البحث بالرقم الجلوسي / عرض درجات الطالب» في أعلى المحتوى الرئيسي مباشرة، ونقل الأخبار المدرسية العامة إلى الشريط الجانبي أو أسفل الصفحة. <em>(يحسّن: وضوح الأولوية وسرعة الوصول للمعلومة المطلوبة).</em></li>
+            <li>• <strong>مبدأ من CRAP:</strong> تطبيق <strong>التقارب (Proximity)</strong> بتجميع اسم المادة ودرجتها وتقديرها وملاحظة المعلم معاً في صف أو بطاقة واحدة مع مسافات فاصلة، أو <strong>التباين (Contrast)</strong> لإبراز المجموع الكلي والنتيجة النهائية بخط واضح وحجم أكبر. <em>(يحسّن: إزالة الازدحام وفهم النتيجة من أول نظرة).</em></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 05: EXAM QUESTION, PRACTICE & EXERCISES (Pages 78 & 80) -->
+    <section id="sec-exercises" class="section-block">
+      <div class="section-header">
+        <span class="section-index">05. سؤال الامتحان، تدرّب (ص 78)، وتمارين الكتاب (ص 80)</span>
+        <h2 class="section-title">اختبر فهمك وتدرّب على جميع أسئلة الدرس والامتحان</h2>
+        <p class="section-desc">
+          حل سؤال الامتحان (6 درجات)، وتصنيف مبادئ CRAP، وإكمال الفراغات، والاختبار الذاتي التفاعلي مع التصحيح الفوري والتعليل.
+        </p>
+      </div>
+
+      <!-- Exam-Style Question [6 Marks] (Page 78) -->
+      <div class="surface-card" style="margin-bottom: 1.5rem; border-color: var(--accent-primary);">
+        <div class="metadata-line">
+          <span style="color:var(--accent-primary); font-weight:800;">📝 سؤال على نمط الامتحان (ص 78)</span>
+          <span>·</span>
+          <span class="tabular-nums">6 درجات</span>
+        </div>
+        <h3 style="font-size:1.12rem; font-weight:800; margin-bottom:0.45rem;">
+          اشرح لماذا يُنشئ المصمم شخصية نموذجية وإطاراً هيكلياً قبل اختيار الألوان والخطوط. [6 درجات]
+        </h3>
+        <p style="font-size:0.9rem; color:var(--text-muted); margin-bottom:1rem;">
+          <strong>ارجع إلى:</strong> احتياجات المستخدم، والتوصل إلى اتفاق مع أصحاب المصلحة.
+        </p>
+        <button type="button" class="btn btn-primary" onclick="toggleReveal('examModelAnswer')">إظهار نموذج الإجابة وتوزيع الـ 6 درجات</button>
+        <div id="examModelAnswer" class="reveal-content">
+          <div class="grid-3" style="margin-top:0.5rem;">
+            <div style="background:var(--accent-primary-soft); border:1px solid #BAE6FD; padding:0.9rem; border-radius:8px;">
+              <strong style="color:#0369A1; display:block; margin-bottom:0.3rem;">1. فهم احتياجات المستخدم (الشخصية النموذجية) [درجتان]</strong>
+              <p style="font-size:0.88rem;">تساعد الشخصية النموذجية الفريق على بناء التصميم حول أهداف المستخدمين واحتياجاتهم وسياق استخدامهم بناءً على بحث أو بيانات، بدل الاعتماد على افتراضات المصمم أو ذوقه الشخصي.</p>
+            </div>
+            <div style="background:#F3E8FF; border:1px solid #DDD6FE; padding:0.9rem; border-radius:8px;">
+              <strong style="color:#6D28D9; display:block; margin-bottom:0.3rem;">2. تنظيم البنية والأولويات (المخطط الهيكلي) [درجتان]</strong>
+              <p style="font-size:0.88rem;">يتيح المخطط الهيكلي تحديد أماكن العناصر وأولوياتها وتوزيع المعلومات بمعزل عن الزخارف البصرية، حتى يركز الفريق على البنية وسهولة الاستخدام أولاً.</p>
+            </div>
+            <div style="background:var(--semantic-nominal-soft); border:1px solid var(--semantic-nominal-border); padding:0.9rem; border-radius:8px;">
+              <strong style="color:#047857; display:block; margin-bottom:0.3rem;">3. التوصل إلى اتفاق مع أصحاب المصلحة [درجتان]</strong>
+              <p style="font-size:0.88rem;">البدء بالألوان والخطوط يجعل النقاشات تنجرف نحو التفضيلات الشخصية في المظهر، بينما تأجيل المظهر والاتفاق على الهيكل والمعلومات أولاً يسهّل وصول أصحاب المصلحة إلى اتفاق سريع وواضح.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Practice 2-(2) (Page 78) + Exercise 2 Fill-in-the-Blanks (Page 80) -->
+      <div class="grid-2" style="margin-bottom: 1.5rem;">
+        <!-- Practice 2-(2) Page 78 -->
+        <div class="surface-card">
+          <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:0.35rem;">تدرّب 2-(2) ص 78: طابق التحسينات بمبادئ CRAP</h3>
+          <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:0.95rem;">
+            توقف وفكّر (ص 78): لكل تحسين أدناه، اسأل: <strong>هل يبرز، أم يوحّد، أم ينظّم، أم يجمّع؟</strong>
+          </p>
+          <div id="crapPracticeList"></div>
+        </div>
+
+        <!-- Exercise 2 Page 80: Fill in the blanks -->
+        <div class="surface-card">
+          <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:0.55rem;">تمارين 2 (ص 80): اقرأ الفقرة واملأ الفراغات (1) – (3)</h3>
+          <div style="background:var(--bg-subtle); border:1px solid var(--border-hairline); border-radius:var(--radius-md); padding:1.1rem; line-height:2.2; font-size:0.95rem;">
+            عند تصميم موقع، ابدأ بفهم المستخدم وسياق الاستخدام. ويمكنك استخدام
+            <select id="blank1" class="blank-select">
+              <option value="">( 1 )</option>
+              <option value="persona">شخصية المستخدم</option>
+              <option value="wireframe">المخطط الهيكلي</option>
+              <option value="crap">مبادئ CRAP</option>
+            </select>
+            لتلخيص نوع من المستخدمين واحتياجاته، و
+            <select id="blank2" class="blank-select">
+              <option value="">( 2 )</option>
+              <option value="persona">شخصية المستخدم</option>
+              <option value="wireframe">المخطط الهيكلي</option>
+              <option value="crap">مبادئ CRAP</option>
+            </select>
+            لتخطيط أماكن العناصر وأولوياتها. كما يمكن استخدام
+            <select id="blank3" class="blank-select">
+              <option value="">( 3 )</option>
+              <option value="persona">شخصية المستخدم</option>
+              <option value="wireframe">المخطط الهيكلي</option>
+              <option value="crap">مبادئ CRAP</option>
+            </select>
+            — التباين والتكرار والمحاذاة والتقارب — لتنظيم الشكل، مع اختبار قابلية الاستخدام وإمكانية الوصول وتحسين التصميم تكرارياً.
+          </div>
+          <div style="margin-top:0.85rem; display:flex; align-items:center; gap:0.75rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" onclick="checkBlanks()">تحقق من الفراغات</button>
+            <span id="blanksFeedback" style="font-size:0.88rem; font-weight:700;"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Self-Check Quiz (Practice 1, Practice 2-1, Exercise 3-1, Exercise 3-2) -->
+      <div class="surface-card">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:1.25rem;">
+          <div>
+            <h3 style="font-size:1.15rem; font-weight:800;">اختبار التحقق من الفهم (تدرّب ص 78 + تمارين ص 80)</h3>
+            <p style="font-size:0.88rem; color:var(--text-muted);">أجب عن الأسئلة السبعة للتحقق من إتقانك الكامل لمفاهيم الدرس 4-2:</p>
+          </div>
+          <span id="quizScoreTracker" class="mono" style="font-size:0.88rem; font-weight:700; color:var(--accent-primary); background:var(--accent-primary-soft); padding:0.35rem 0.85rem; border-radius:8px;">
+            النتيجة: 0 / 7
+          </span>
+        </div>
+
+        <div id="quizContainer"></div>
+      </div>
+
+      <!-- Summary & Reflect/Challenge Yourself (Pages 79-80) -->
+      <div class="grid-2" style="margin-top: 1.5rem;">
+        <div class="surface-card" style="background:var(--bg-subtle);">
+          <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:0.5rem;">⭐ الخلاصة (ص 79 — تذكّر)</h3>
+          <p style="font-size:0.96rem; color:var(--text-secondary); line-height:1.8;">
+            <strong>شخصية المستخدم (مَن)</strong> ← <strong>المخطط الهيكلي (أين)</strong> ← <strong>CRAP (اجعله واضحاً)</strong> ← <strong>UCD (قرّر لصالح المستخدم)</strong>.<br>
+            <strong style="color:var(--accent-primary);">صمّم من المستخدم إلى الداخل.</strong>
+          </p>
+        </div>
+
+        <div class="surface-card" style="background:var(--bg-subtle);">
+          <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:0.5rem;">⭐ فكّر وتحدَّ نفسك (ص 80)</h3>
+          <p style="font-size:0.89rem; color:var(--text-secondary); line-height:1.7;">
+            • <strong>تأمل:</strong> في موقع إلكتروني تجده مربكاً، أي مبدأ من مبادئ <span class="mono">CRAP</span> يبدو الأكثر خللاً، ولماذا؟<br>
+            • <strong>تحدٍّ:</strong> عيادتك يمكنها تمويل تحسين واحد فقط في إمكانية الوصول هذا العام؛ اختر مبدأً من <span class="mono">CRAP</span> لتطبيقه لضعيف البصر أو لمستخدم بلا إنترنت، وبيّن ما ستتخلى عنه (زخرفة أو ميزة) ولماذا تخدم هذه المقايضة المستخدم بشكل أفضل.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <span>منصة IQT التعليمية · الوحدة الرابعة: التصميم وتجربة المستخدم — الدرس 4-2</span>
+      <a href="#top" style="color:var(--accent-primary); text-decoration:none; font-weight:700;">العودة إلى أعلى الصفحة ↑</a>
+    </footer>
+  </main>
+
+  <script>
+    // 1. Toggle Reveal Helper
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    // 2. Wireframe Interactive Explorer (Fig 4.2.1)
+    const wfZoneDetails = {
+      header: {
+        title: 'الرأس (Header — الشعار / اسم الموقع)',
+        desc: 'يُوضع في أعلى الصفحة ليعرف الزائر فوراً هوية الموقع الذي يتصفحه بمجرد فتح الصفحة.'
+      },
+      nav: {
+        title: 'التنقل (Navigation — القائمة الرئيسية)',
+        desc: 'شريط التنقل الذي يربط بين الأقسام الأساسية للموقع بترتيب منطقي وثابت في جميع الصفحات.'
+      },
+      main: {
+        title: 'المحتوى الرئيسي (Main Content)',
+        desc: 'يأخذ المساحة الأكبر والأولوية القصوى في المخطط الهيكلي؛ ويضم المقالات أو المنتجات أو المعلومات الرئيسية التي جاء المستخدم لأجلها.'
+      },
+      side: {
+        title: 'الشريط الجانبي (Sidebar)',
+        desc: 'مخصص للمعلومات الثانوية ذات الصلة أو الإعلانات أو الروابط المساعدة دون مزاحمة المحتوى الرئيسي.'
+      },
+      footer: {
+        title: 'تذييل الصفحة (Footer)',
+        desc: 'يقع أسفل الصفحة ويحتوي على حقوق المؤلف ومعلومات التواصل والروابط ذات الصلة.'
+      }
+    };
+
+    function selectWfZone(zoneKey) {
+      ['header', 'nav', 'main', 'side', 'footer'].forEach(k => {
+        const el = document.getElementById('wf-' + k);
+        if (el) el.classList.toggle('selected', k === zoneKey);
+      });
+      const info = wfZoneDetails[zoneKey];
+      if (!info) return;
+      document.getElementById('wfInfoTitle').textContent = info.title;
+      document.getElementById('wfInfoDesc').textContent = info.desc;
+    }
+
+    function setWireframeMode(mode) {
+      const browser = document.getElementById('wfBrowserCanvas');
+      const wireBtn = document.getElementById('wfModeWireBtn');
+      const visualBtn = document.getElementById('wfModeVisualBtn');
+      const exp = document.getElementById('wfModeExplanation');
+
+      const isVisual = mode === 'visual';
+      browser.classList.toggle('visual-mode', isVisual);
+      wireBtn.classList.toggle('active', !isVisual);
+      visualBtn.classList.toggle('active', isVisual);
+
+      if (isVisual) {
+        exp.style.background = 'var(--semantic-warning-soft)';
+        exp.style.borderColor = 'var(--semantic-warning-border)';
+        exp.style.color = '#78350F';
+        exp.innerHTML = '<strong>وضع التصميم البصري النهائي:</strong> عند البدء بالألوان والزخارف مباشرة، يميل النقاش نحو «هل هذا الأزرق جميل؟» بدلاً من «هل سيجد المستخدم ما يبحث عنه؟». لذلك تأتي هذه المرحلة بعد الاتفاق على المخطط الهيكلي.';
+      } else {
+        exp.style.background = 'var(--semantic-nominal-soft)';
+        exp.style.borderColor = 'var(--semantic-nominal-border)';
+        exp.style.color = '#065F46';
+        exp.innerHTML = '<strong>وضع المخطط الهيكلي:</strong> غياب الألوان والخطوط المزخرفة يجعل الفريق وأصحاب المصلحة يركزون على السؤال الأهم: «هل مكان كل معلومة وأولويتها مناسب للمستخدم؟».';
+      }
+    }
+
+    // 3. CRAP Live Interactive Lab (Fig 4.2.2)
+    const crapState = { c: true, r: true, a: true, p: true };
+
+    function renderCrapDemo() {
+      // Toggle card visuals
+      ['c', 'r', 'a', 'p'].forEach(k => {
+        const card = document.getElementById('toggle-' + k);
+        const st = document.getElementById('state-' + k);
+        if (card) card.classList.toggle('active', crapState[k]);
+        if (st) {
+          st.textContent = crapState[k] ? '✓ مفعّل' : '✗ معطّل';
+          st.style.color = crapState[k] ? 'var(--semantic-nominal)' : 'var(--semantic-danger)';
+        }
+      });
+
+      // C: Contrast panel
+      const cTitle = document.getElementById('demo-c-title');
+      const cBody = document.getElementById('demo-c-body');
+      const cMore = document.getElementById('demo-c-more');
+      const cBtn = document.getElementById('demo-c-btn');
+      if (crapState.c) {
+        cTitle.style.cssText = 'font-size:1.15rem; font-weight:800; color:#0F172A; margin-bottom:4px;';
+        cBody.style.cssText = 'font-size:0.84rem; color:#334155; margin-bottom:6px;';
+        cMore.style.cssText = 'font-size:0.78rem; color:#0284C7; font-weight:700; margin-bottom:10px;';
+        cBtn.style.cssText = 'width:100%; padding:7px; border:none; border-radius:6px; background:#0F172A; color:#FFFFFF; font-family:inherit; font-weight:800; font-size:0.85rem; cursor:pointer;';
+      } else {
+        cTitle.style.cssText = 'font-size:0.82rem; font-weight:400; color:#64748B; margin-bottom:2px;';
+        cBody.style.cssText = 'font-size:0.82rem; font-weight:400; color:#64748B; margin-bottom:2px;';
+        cMore.style.cssText = 'font-size:0.82rem; font-weight:400; color:#64748B; margin-bottom:4px;';
+        cBtn.style.cssText = 'padding:2px 6px; border:1px solid #CBD5E1; border-radius:3px; background:#E2E8F0; color:#64748B; font-family:inherit; font-size:0.8rem; cursor:pointer;';
+      }
+
+      // R: Repetition panel
+      const rList = document.getElementById('demo-r-list');
+      const rItems = ['العنصر أ', 'العنصر ب', 'العنصر جـ', 'العنصر د'];
+      if (crapState.r) {
+        rList.innerHTML = rItems.map(txt =>
+          `<li style="display:flex; align-items:center; gap:6px; font-size:0.88rem; font-weight:700; color:#0F172A;">
+            <span style="color:#7C3AED;">●</span><span>${txt}</span>
+          </li>`
+        ).join('');
+      } else {
+        const messy = [
+          `<li style="font-size:0.95rem; font-weight:800; color:#0284C7;">★ العنصر أ</li>`,
+          `<li style="font-size:0.76rem; font-weight:400; color:#94A3B8; font-style:italic;">- العنصر ب</li>`,
+          `<li style="font-size:0.88rem; font-weight:700; color:#DC2626; text-decoration:underline;">◆ العنصر جـ</li>`,
+          `<li style="font-size:0.8rem; color:#059669;">[4] العنصر د</li>`
+        ];
+        rList.innerHTML = messy.join('');
+      }
+
+      // A: Alignment panel
+      const aRows = document.getElementById('demo-a-rows');
+      const fields = ['الاسم: كريم', 'العمر: 25', 'المدينة: القاهرة', 'الهاتف: 010-1234', 'البريد: k@site.com'];
+      if (crapState.a) {
+        aRows.innerHTML = fields.map(f =>
+          `<div style="text-align:right; border-right:2px solid #059669; padding-right:8px; color:#0F172A; font-weight:600;">${f}</div>`
+        ).join('');
+      } else {
+        const aligns = ['center', 'left', 'right', 'center', 'left'];
+        aRows.innerHTML = fields.map((f, i) =>
+          `<div style="text-align:${aligns[i]}; color:#475569;">${f}</div>`
+        ).join('');
+      }
+
+      // P: Proximity panel
+      const pItems = document.getElementById('demo-p-items');
+      const prods = [
+        { name: 'المنتج أ', price: '100 ج.م' },
+        { name: 'المنتج ب', price: '200 ج.م' },
+        { name: 'المنتج جـ', price: '300 ج.م' }
+      ];
+      if (crapState.p) {
+        pItems.innerHTML = prods.map(p =>
+          `<div style="margin-bottom:10px; padding:6px 8px; background:#FFFFFF; border:1px solid #E2E8F0; border-radius:6px;">
+            <strong style="display:block; color:#0F172A; line-height:1.25;">${p.name}</strong>
+            <span style="font-size:0.8rem; color:#D97706; font-weight:700;">${p.price}</span>
+          </div>`
+        ).join('');
+      } else {
+        pItems.innerHTML = prods.map(p =>
+          `<div style="line-height:1.35; color:#475569;">${p.name}</div><div style="line-height:1.35; color:#64748B;">${p.price}</div>`
+        ).join('');
+      }
+    }
+
+    function toggleCrap(key) {
+      crapState[key] = !crapState[key];
+      renderCrapDemo();
+    }
+
+    function setAllCrap(val) {
+      crapState.c = val;
+      crapState.r = val;
+      crapState.a = val;
+      crapState.p = val;
+      renderCrapDemo();
+    }
+
+    // 4. UCD Cycle Interactive Steps
+    const ucdStepsData = {
+      1: {
+        title: '1. فهم ما يحتاجه المستخدم والمهمة والظروف',
+        text: 'يبدأ التصميم بفهم ما يحتاجه المستخدم، والمهمة التي يريد إنجازها، والظروف التي سيستخدم فيها الموقع. وشخصية المستخدم أداة ممكنة ضمن هذه العملية وليست شرطاً دائماً.'
+      },
+      2: {
+        title: '2. تنظيم المعلومات وترتيب الأولويات',
+        text: 'ينظم الفريق المعلومات ويضعها في مخطط هيكلي (Wireframe) يعكس أولويات المستخدم قبل البدء بالتفاصيل البصرية.'
+      },
+      3: {
+        title: '3. تصميم الحل وتطبيق المبادئ البصرية',
+        text: 'يُصمَّم الحل البصري والتفاعلي بتطبيق مبادئ CRAP (التباين، التكرار، المحاذاة، التقارب) مع مراعاة قابلية الاستخدام وإمكانية الوصول.'
+      },
+      4: {
+        title: '4. الاختبار مع المستخدمين الفعليين',
+        text: 'يختبر الفريق التصميم مع مستخدمين حقيقيين لاكتشاف نقاط الارتباك أو حواجز الوصول التي لم ينتبه لها المصمم.'
+      },
+      5: {
+        title: '5. تكرار التحسين (التطوير التكراري)',
+        text: 'يُحسَّن التصميم بناءً على نتائج الاختبار بشكل متكرر؛ لأن التصميم المتمحور حول المستخدم عملية تتطور باستمرار بالاختبار والتحسين.'
+      }
+    };
+
+    function selectUcdStep(num) {
+      for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('ucd-' + i);
+        if (el) el.classList.toggle('active', i === num);
+      }
+      const d = ucdStepsData[num];
+      document.getElementById('ucdDetailTitle').textContent = d.title;
+      document.getElementById('ucdDetailText').textContent = d.text;
+    }
+
+    // 5. Solved Example T/F (Pages 77-78)
+    const solvedRules = {
+      a: { correct: true, msg: '✓ صحيحة (○): تعريف صحيح للشخصية النموذجية المبنية على بحث أو بيانات.' },
+      b: { correct: false, msg: '✓ إجابة صحيحة (×): المخطط الهيكلي لتحديد مكان وأولوية المعلومات دون تضمين الألوان أو الزخارف التصميمية.' },
+      c: { correct: true, msg: '✓ صحيحة (○): التقارب يعني تجميع المعلومات المرتبطة قريبة من بعضها.' },
+      d: { correct: false, msg: '✓ إجابة صحيحة (×): التصميم المتمحور حول المستخدم يعطي الأولوية لمنظور واحتياجات المستخدم، لا لراحة المنشئ.' }
+    };
+
+    function checkSolvedTF(key, choice) {
+      const rule = solvedRules[key];
+      const fb = document.getElementById('solved-tf-' + key);
+      if (!rule || !fb) return;
+      const ok = choice === rule.correct;
+      fb.style.display = 'block';
+      fb.style.color = ok ? 'var(--semantic-nominal)' : 'var(--semantic-danger)';
+      fb.textContent = ok ? rule.msg : '✗ غير صحيح — راجع الحل: ' + rule.msg;
+    }
+
+    // 6. Think Like an Engineer — Clinic Frequency Poll & Accessibility Lab (Page 79)
+    const clinicSections = [
+      { id: 'hours', name: 'ساعات العمل ومواعيد العيادة', votes: 5 },
+      { id: 'services', name: 'الخدمات والتخصصات الطبية المتاحة', votes: 3 },
+      { id: 'directions', name: 'العنوان والاتجاهات للوصول للعيادة', votes: 2 }
+    ];
+
+    function renderClinicPoll() {
+      const ctrl = document.getElementById('clinicPollControls');
+      ctrl.innerHTML = clinicSections.map((sec, idx) => `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0.55rem 0.8rem; background:var(--bg-canvas); border:1px solid var(--border-hairline); border-radius:8px;">
+          <span style="font-size:0.88rem; font-weight:700;">${sec.name}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-outline" style="padding:0.2rem 0.55rem;" onclick="adjustClinicVote(${idx}, -1)">−</button>
+            <span class="mono" style="min-width:46px; text-align:center; font-weight:700;">${sec.votes} صوت</span>
+            <button type="button" class="btn btn-outline" style="padding:0.2rem 0.55rem;" onclick="adjustClinicVote(${idx}, 1)">+</button>
+          </div>
+        </div>
+      `).join('');
+
+      const sorted = [...clinicSections].sort((a, b) => b.votes - a.votes);
+      document.getElementById('clinicPriorityList').innerHTML = sorted.map((sec, i) => `
+        <li><strong>${sec.name}</strong> <span style="color:var(--text-muted); font-size:0.82rem;">(${sec.votes} أصوات — ${i === 0 ? 'يُوضع في أعلى الصفحة الرئيسية' : 'قسم تالٍ حسب الأولوية'})</span></li>
+      `).join('');
+    }
+
+    function adjustClinicVote(idx, delta) {
+      clinicSections[idx].votes = Math.max(0, Math.min(20, clinicSections[idx].votes + delta));
+      renderClinicPoll();
+    }
+
+    const engUsersData = {
+      vision: `
+        <strong style="color:var(--accent-primary); display:block; margin-bottom:0.3rem;">مستخدم ضعيف البصر (تفكير في إمكانية الوصول — Accessibility):</strong>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.3rem;">
+          <li>• <strong>حواجز محتملة:</strong> ضعف التباين بين النص والخلفية، صغر الخط، صعوبة استخدام لوحة المفاتيح، أو غياب النص البديل (<span class="mono">alt</span>) للصور.</li>
+          <li>• <strong>الحل المقترح:</strong> تطبيق تباين لوني مرتفع مع خط واضح وكبير، وعدم الاعتماد على اللون وحده، وإضافة نصوص بديلة للخرائط والأيقونات، ودعم التنقل بلوحة المفاتيح وقارئات الشاشة.</li>
+        </ul>
+      `,
+      net: `
+        <strong style="color:var(--crap-p); display:block; margin-bottom:0.3rem;">شخص لا يتوفر لديه إنترنت منزلي (تفكير في النفاذ الرقمي):</strong>
+        <ul style="list-style:none; display:flex; flex-direction:column; gap:0.3rem;">
+          <li>• <strong>تحديات محتملة:</strong> يتصفح من باقة هاتف محدودة أو اتصال بطيء أو في مكان عام لفترة قصيرة.</li>
+          <li>• <strong>الحل المقترح:</strong> جعل الصفحة خفيفة وسريعة التحميل دون صور ثقيلة أو زخارف غير ضرورية، وإظهار ساعات العمل والاتجاهات ورقم الهاتف في أعلى الصفحة فوراً بأقل استهلاك للبيانات.</li>
+        </ul>
+      `
+    };
+
+    function selectEngUser(key) {
+      document.getElementById('engUserBtn-vision').classList.toggle('active', key === 'vision');
+      document.getElementById('engUserBtn-net').classList.toggle('active', key === 'net');
+      document.getElementById('engUserDetail').innerHTML = engUsersData[key];
+    }
+
+    function selectClinicDesignDecision(choice, btnEl) {
+      btnEl.parentElement.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      const fb = document.getElementById('clinicDesignDecisionFb');
+      fb.style.display = 'block';
+      if (choice === 'user') {
+        btnEl.classList.add('correct');
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.innerHTML = '✓ <strong>قرار هندسي سليم (ابدأ من المستخدم، ثم صمّم)!</strong> الدليل: جمع بيانات الزوار (الجدول التكراري) يحدد ما يبحثون عنه أولاً (كساعات العمل) فيُوضع في أعلى المخطط الهيكلي، ثم تُراعى احتياجات ضعاف البصر وضعف الإنترنت قبل اختيار الألوان والزخارف.';
+      } else {
+        btnEl.classList.add('wrong');
+        fb.style.background = 'var(--semantic-danger-soft)';
+        fb.style.color = '#991B1B';
+        fb.textContent = '✗ البدء بالألوان والخطوط يضيّع النقاش في التفضيلات الشخصية دون ضمان تلبية احتياجات المرضى أو قابلية الاستخدام وإمكانية الوصول.';
+      }
+    }
+
+    // 7. Practice 2-(2) Page 78: Match 4 Improvements to CRAP
+    const crapPracticeItems = [
+      { id: 1, text: '1. جعل العناوين كبيرة وغامقة لتمييزها عن نص المحتوى', ans: 'c', reason: 'أ. التباين (لأنه يُبرز العناوين ويوضح الأولوية البصرية).' },
+      { id: 2, text: '2. تجميع أسماء المنتجات وأسعارها وصورها قريبة من بعضها', ans: 'p', reason: 'د. التقارب (لأنه يجمّع المعلومات المرتبطة معاً كمجموعة واحدة).' },
+      { id: 3, text: '3. محاذاة الحواف اليمنى للنص العربي والعناصر المرتبطة وفق شبكة التصميم', ans: 'a', reason: 'جـ. المحاذاة (لأنه ينظّم مواضع العناصر على خط أساس مشترك).' },
+      { id: 4, text: '4. توحيد خط ولون العناوين في جميع الصفحات', ans: 'r', reason: 'ب. التكرار (لأنه يوحّد الخصائص ويحقق الاتساق في التصميم ككل).' }
+    ];
+
+    function renderCrapPractice() {
+      const container = document.getElementById('crapPracticeList');
+      container.innerHTML = crapPracticeItems.map(item => `
+        <div class="classify-row">
+          <span style="font-size:0.89rem; font-weight:700;">${item.text}</span>
+          <div style="display:flex; gap:0.35rem; flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.55rem; font-size:0.78rem;" onclick="checkCrapPractice(${item.id}, 'c', '${item.ans}', '${item.reason}')">أ. التباين</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.55rem; font-size:0.78rem;" onclick="checkCrapPractice(${item.id}, 'r', '${item.ans}', '${item.reason}')">ب. التكرار</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.55rem; font-size:0.78rem;" onclick="checkCrapPractice(${item.id}, 'a', '${item.ans}', '${item.reason}')">جـ. المحاذاة</button>
+            <button type="button" class="btn btn-outline" style="padding:0.3rem 0.55rem; font-size:0.78rem;" onclick="checkCrapPractice(${item.id}, 'p', '${item.ans}', '${item.reason}')">د. التقارب</button>
+          </div>
+          <div id="crap-prac-fb-${item.id}" class="classify-feedback"></div>
+        </div>
+      `).join('');
+    }
+
+    function checkCrapPractice(id, chosen, ans, reason) {
+      const fb = document.getElementById('crap-prac-fb-' + id);
+      const ok = chosen === ans;
+      fb.style.display = 'block';
+      fb.style.color = ok ? 'var(--semantic-nominal)' : 'var(--semantic-danger)';
+      fb.textContent = ok ? '✓ صحيح: ' + reason : '✗ حاول مجدداً — الصحيحة هي: ' + reason;
+    }
+
+    // 8. Exercise 2 Page 80: Fill in the Blanks
+    function checkBlanks() {
+      const b1 = document.getElementById('blank1').value;
+      const b2 = document.getElementById('blank2').value;
+      const b3 = document.getElementById('blank3').value;
+      const fb = document.getElementById('blanksFeedback');
+
+      if (!b1 || !b2 || !b3) {
+        fb.style.color = 'var(--semantic-warning)';
+        fb.textContent = 'يرجى اختيار إجابة لجميع الفراغات الثلاثة أولاً.';
+        return;
+      }
+
+      if (b1 === 'persona' && b2 === 'wireframe' && b3 === 'crap') {
+        fb.style.color = 'var(--semantic-nominal)';
+        fb.textContent = '✓ ممتاز! (1) شخصية المستخدم — (2) المخطط الهيكلي — (3) مبادئ CRAP.';
+      } else {
+        fb.style.color = 'var(--semantic-danger)';
+        fb.textContent = '✗ بعض الفراغات غير صحيحة. الترتيب الصحيح: (1) شخصية المستخدم، (2) المخطط الهيكلي، (3) مبادئ CRAP.';
+      }
+    }
+
+    // 9. Interactive Self-Check Quiz (7 Questions from Pages 78 & 80)
+    const quizQuestions = [
+      {
+        q: '1. (تدرّب 1-1 ص 78): ما اسم التمثيل الذي يلخص نوعاً من المستخدمين واحتياجاته وسياق استخدامه؟',
+        options: ['شخصية المستخدم (Persona)', 'المخطط الهيكلي (Wireframe)', 'مبدأ التباين', 'إمكانية الوصول'],
+        ans: 0,
+        exp: 'شخصية المستخدم (Persona) تمثيل لنمط من المستخدمين يُبنى قدر الإمكان على بحث أو بيانات عن أهدافهم واحتياجاتهم وسياقهم.'
+      },
+      {
+        q: '2. (تدرّب 1-2 ص 78): ما المصطلح المستخدم لمخطط يوضح مكان وأولوية المعلومات في صفحة الويب قبل اختيار الألوان والزخارف؟',
+        options: ['شخصية المستخدم', 'المخطط الهيكلي / الإطار السلكي (Wireframe)', 'التصميم البصري النهائي', 'مبدأ التكرار'],
+        ans: 1,
+        exp: 'المخطط الهيكلي (Wireframe) يحدد أماكن العناصر وأولوياتها قبل إضافة الألوان أو الخطوط أو الزخارف.'
+      },
+      {
+        q: '3. (تدرّب 1-3 ص 78): ما اسم المبادئ الأربعة للتصميم عند التعبير عنها بالأحرف الأولى الإنجليزية؟',
+        options: ['UCD', 'HTML', 'CRAP (التباين، التكرار، المحاذاة، التقارب)', 'HTTP'],
+        ans: 2,
+        exp: 'مبادئ CRAP هي: Contrast (التباين)، Repetition (التكرار)، Alignment (المحاذاة)، Proximity (التقارب).'
+      },
+      {
+        q: '4. (تدرّب 1-4 ص 78): ما مصطلح نهج التصميم الذي يصمم المواقع الإلكترونية والخدمات من منظور المستخدم، وما اختصاره المكوّن من ثلاثة أحرف؟',
+        options: ['التصميم المتجاوب (RWD)', 'التصميم المتمحور حول المستخدم (UCD)', 'المخطط الهيكلي (WFD)', 'تحسين محركات البحث (SEO)'],
+        ans: 1,
+        exp: 'هو التصميم المتمحور حول المستخدم (User-Centered Design) واختصاره UCD.'
+      },
+      {
+        q: '5. (تدرّب 2-1 ص 78): اختر الخيار الذي لا يُعد معلومة مناسبة لإدراجها عند إعداد شخصية نموذجية (Persona):',
+        options: ['أ. عمر المستخدم ومهنته (إذا كانت مهمة للتصميم)', 'ب. غرض المستخدم من استخدام الموقع الإلكتروني', 'جـ. أداء خادم الموقع الإلكتروني', 'د. التحديات التي يواجهها المستخدم'],
+        ans: 2,
+        exp: 'أداء خادم الموقع الإلكتروني معلومة تقنية تتعلق بالبنية الخلفية، وليست سمة أو حاجة تخص المستخدم في شخصيته النموذجية.'
+      },
+      {
+        q: '6. (تمارين 3-1 ص 80): من الخيارات التالية، اختر الخيار غير المدرج ضمن المبادئ الأربعة للتصميم (مبادئ CRAP):',
+        options: ['أ. التباين', 'ب. التشفير', 'جـ. المحاذاة', 'د. التقارب'],
+        ans: 1,
+        exp: 'التشفير يتعلق بأمن الاتصال والبيانات، وليس من مبادئ CRAP الأربعة (التباين، التكرار، المحاذاة، التقارب).'
+      },
+      {
+        q: '7. (تمارين 3-2 ص 80): اختر الخيار الذي يصف مفهوم التصميم المتمحور حول المستخدم (UCD) بأنسب شكل:',
+        options: [
+          'أ. إعطاء الأولوية للتصميم الذي يجده المطوّر سهل الاستخدام.',
+          'ب. إعطاء الأهمية القصوى للتصميم البصري.',
+          'جـ. بدء التصميم انطلاقاً مما يحتاجه المستخدم.',
+          'د. استخدام أكبر عدد ممكن من أحدث التقنيات.'
+        ],
+        ans: 2,
+        exp: 'التصميم المتمحور حول المستخدم (UCD) يعني بدء التصميم انطلاقاً مما يحتاجه المستخدم وسياق استخدامه وتطويره بالاختبار والتحسين.'
+      }
+    ];
+
+    const solvedQuizSet = new Set();
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="quiz-card">
+          <strong style="font-size:0.96rem; display:block;">${item.q}</strong>
+          <div class="quiz-options" id="q-opts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="q-fb-${qIdx}" class="quiz-feedback"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx, btnEl) {
+      const item = quizQuestions[qIdx];
+      const optsWrap = document.getElementById('q-opts-' + qIdx);
+      const fb = document.getElementById('q-fb-' + qIdx);
+      optsWrap.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      fb.style.display = 'block';
+
+      if (oIdx === item.ans) {
+        btnEl.classList.add('correct');
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.textContent = '✓ إجابة صحيحة! ' + item.exp;
+        solvedQuizSet.add(qIdx);
+      } else {
+        btnEl.classList.add('wrong');
+        fb.style.background = 'var(--semantic-danger-soft)';
+        fb.style.color = '#991B1B';
+        fb.textContent = '✗ غير صحيح — تلميح: ' + item.exp;
+      }
+
+      document.getElementById('quizScoreTracker').textContent = `النتيجة: ${solvedQuizSet.size} / ${quizQuestions.length}`;
+    }
+
+    // Initialize interactive labs on load
+    renderCrapDemo();
+    renderClinicPoll();
+    selectEngUser('vision');
+    renderCrapPractice();
+    renderQuiz();
+  </script>
+</body>
+</html>

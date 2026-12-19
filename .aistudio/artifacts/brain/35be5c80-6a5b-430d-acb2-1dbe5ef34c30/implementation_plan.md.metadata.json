@@ -1,6 +1,0 @@
-{
-  "summary":  "Implementation plan for real-time student presence tracking (online/offline status, last seen, active study time, login counts, and chronological activity timeline) and multi-layer content protection for interactive web lessons (Firestore HTML storage with srcdoc/Blob rendering, session & token auth gate inside standalone lesson pages, and dynamic student watermarking with copy guard).",
-  "updatedAt":  "2026-10-31T08:10:29.063946233Z",
-  "requestFeedback":  true,
-  "userFacing":  true
-}

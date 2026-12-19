@@ -5,6 +5,52 @@
 // ============================================
 
 // ==========================================
+// MATCHING QUESTION SHUFFLE & GRADING HELPERS
+// ==========================================
+function _getShuffledMatchingIndices(q) {
+  const pairs = Array.isArray(q?.options) ? q.options : [];
+  const n = pairs.length;
+  if (n <= 1) return pairs.map((_, i) => i);
+
+  if (Array.isArray(q._shuffledRightIndices) && q._shuffledRightIndices.length === n) {
+    return q._shuffledRightIndices;
+  }
+
+  const indices = pairs.map((_, i) => i);
+  // Fisher-Yates shuffle with guarantee that order differs from identity [0, 1, ..., n-1]
+  for (let attempt = 0; attempt < 10; attempt++) {
+    for (let i = n - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    const isSameOrder = indices.every((val, idx) => val === idx);
+    if (!isSameOrder) break;
+  }
+  // Final deterministic fallback if random stayed identical
+  if (indices.every((val, idx) => val === idx)) {
+    const first = indices.shift();
+    indices.push(first);
+  }
+
+  q._shuffledRightIndices = indices;
+  return indices;
+}
+
+function _isMatchingPairCorrect(pairs, leftIdx, selectedRightIdx) {
+  if (!Array.isArray(pairs)) return false;
+  if (selectedRightIdx === undefined || selectedRightIdx === null || Number.isNaN(selectedRightIdx)) return false;
+  if (selectedRightIdx === leftIdx) return true;
+
+  const expectedPair = pairs[leftIdx];
+  const chosenPair = pairs[selectedRightIdx];
+  if (!expectedPair || !chosenPair) return false;
+
+  const expectedRight = String(typeof expectedPair === 'object' ? (expectedPair.right ?? '') : expectedPair).trim();
+  const chosenRight = String(typeof chosenPair === 'object' ? (chosenPair.right ?? '') : chosenPair).trim();
+  return expectedRight !== '' && expectedRight === chosenRight;
+}
+
+// ==========================================
 // QUIZ PROGRESS STORAGE HELPERS
 // ==========================================
 function getQuizStorageKey(quizId) {
@@ -86,6 +132,7 @@ function resetCurrentQuizProgress() {
 
   clearSavedQuizProgress(quiz.quizId);
   quiz.answers = new Array(quiz.questions.length).fill(null);
+  quiz.questions.forEach(q => { if (q && q._shuffledRightIndices) delete q._shuffledRightIndices; });
   quiz.currentIndex = 0;
   quiz.score = 0;
   quiz.resumedFromSaved = false;
@@ -421,26 +468,39 @@ function renderQuizQuestion() {
         placeholder="اكتب إجابتك هنا..." ${(quiz.isReviewMode && quiz.answerConfirmed) ? 'readonly' : ''}
         oninput="onEssayInput()">${prevAns?.answer || ''}</textarea>`;
   } else if (q.type === 'matching') {
-    const pairs = q.options || [];
+    const pairs = Array.isArray(q.options) ? q.options : [];
+    const shuffledRightIndices = _getShuffledMatchingIndices(q);
     questionHtml = `
       <div class="matching-container">
         ${pairs.map((pair, i) => {
           let rightSide = '';
           if (quiz.isReviewMode && quiz.answerConfirmed) {
             const userAns = prevAns?.answer?.find(a => a.left === i)?.right;
-            const isCorrect = userAns === i;
-            const rightText = (typeof pairs[userAns] === 'object' ? pairs[userAns].right : pairs[userAns]) || 'لم يتم الاختيار';
+            const isCorrect = _isMatchingPairCorrect(pairs, i, userAns);
+            const rightText = (userAns !== undefined && pairs[userAns] !== undefined)
+              ? (typeof pairs[userAns] === 'object' ? pairs[userAns].right : pairs[userAns])
+              : 'لم يتم الاختيار';
+            const correctText = typeof pair === 'object' ? pair.right : pair;
             rightSide = `
               <div style="margin-top:8px; padding:10px; border-radius:8px; background: ${isCorrect ? 'var(--success)' : 'var(--danger)'}; color: white; font-size: 0.9rem;">
-                ${rightText}
+                ${isCorrect ? '✓ ' : '✗ '}${rightText}
               </div>
+              ${!isCorrect ? `
+                <div style="margin-top:6px; padding:8px 10px; border-radius:8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #047857; font-size: 0.85rem; font-weight: 700;">
+                  ✓ الإجابة الصحيحة: ${correctText}
+                </div>
+              ` : ''}
             `;
           } else {
+            const selectedRight = prevAns?.answer?.find(a => a.left === i)?.right;
             rightSide = `
               <select class="match-select" id="match-${i}" onchange="onMatchingChange()">
                 <option value="">اختر المطابقة...</option>
-                ${pairs.map((p, j) =>
-                  `<option value="${j}" ${prevAns?.answer?.find(a => a.left === i)?.right === j ? 'selected' : ''}>${typeof p === 'object' ? p.right : p}</option>`).join('')}
+                ${shuffledRightIndices.map(origIdx => {
+                  const p = pairs[origIdx];
+                  const label = typeof p === 'object' ? p.right : p;
+                  return `<option value="${origIdx}" ${selectedRight === origIdx ? 'selected' : ''}>${label}</option>`;
+                }).join('')}
               </select>
             `;
           }
@@ -674,7 +734,7 @@ function saveCurrentAnswer(showAlert = false) {
       }
     }
   } else if (q.type === 'matching') {
-    const pairs = q.options || [];
+    const pairs = Array.isArray(q.options) ? q.options : [];
     answer = [];
     let allCorrect = true;
     let anyFilled = false;
@@ -684,7 +744,7 @@ function saveCurrentAnswer(showAlert = false) {
         anyFilled = true;
         const val = parseInt(sel.value, 10);
         answer.push({ left: i, right: val });
-        if (val !== i) allCorrect = false;
+        if (!_isMatchingPairCorrect(pairs, i, val)) allCorrect = false;
       }
     });
     if (anyFilled) {
@@ -769,15 +829,16 @@ function nextQuestion(forceAdvance = false) {
         answer = ($('essayAnswer')?.value || '').trim();
         isCorrect = null;
       } else if (q.type === 'matching') {
-        const pairs = q.options || [];
+        const pairs = Array.isArray(q.options) ? q.options : [];
         answer = [];
         let allCorrect = true;
         let missing = false;
         pairs.forEach((_, i) => {
           const val = $(`match-${i}`).value;
           if (val === '') { missing = true; }
-          answer.push({ left: i, right: parseInt(val, 10) });
-          if (parseInt(val, 10) !== i) allCorrect = false;
+          const parsedVal = parseInt(val, 10);
+          answer.push({ left: i, right: parsedVal });
+          if (!_isMatchingPairCorrect(pairs, i, parsedVal)) allCorrect = false;
         });
         if (missing) { showToast('يرجى إكمال جميع المطابقات', 'error'); return; }
         isCorrect = allCorrect;
@@ -1089,10 +1150,10 @@ async function submitQuiz() {
             const leftText = typeof pair === 'object' ? pair.left : pair;
             const correctRightText = typeof pair === 'object' ? pair.right : pair;
             const userMatchIdx = Array.isArray(ans?.answer) ? ans.answer.find(m => m.left === pIdx)?.right : undefined;
-            const userRightText = (userMatchIdx !== undefined && pairs[userMatchIdx])
+            const userRightText = (userMatchIdx !== undefined && pairs[userMatchIdx] !== undefined)
               ? (typeof pairs[userMatchIdx] === 'object' ? pairs[userMatchIdx].right : pairs[userMatchIdx])
               : 'لم يتم الاختيار';
-            const matchOk = userMatchIdx === pIdx;
+            const matchOk = _isMatchingPairCorrect(pairs, pIdx, userMatchIdx);
             return `
               <div style="padding:8px 12px; border-radius:8px; background:${matchOk ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'}; border:1px solid ${matchOk ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}; font-size:0.86rem;">
                 <strong>${leftText}</strong> ←
