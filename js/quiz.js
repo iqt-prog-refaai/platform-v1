@@ -442,6 +442,15 @@ function renderQuizQuestion() {
   }).join('');
 
   // Question body
+  const isAdminUser = String(state.user?.role || '').toLowerCase() === 'admin';
+  const hasCurrentAns = (() => {
+    if (!prevAns || prevAns.answer === null || prevAns.answer === undefined) return false;
+    if (typeof prevAns.answer === 'string') return prevAns.answer.trim() !== '';
+    if (Array.isArray(prevAns.answer)) return prevAns.answer.length > 0;
+    return true;
+  })();
+  const canRevealReviewAnswer = quiz.isReviewMode && quiz.answerConfirmed && (isAdminUser || hasCurrentAns);
+
   let questionHtml = '';
   if (q.type === 'mcq' || q.type === 'true_false') {
     const labels = q.type === 'true_false' ? (Array.isArray(q.options) && q.options.length ? q.options : ['صح', 'خطأ']) : q.options;
@@ -449,8 +458,8 @@ function renderQuizQuestion() {
       <div class="options-grid">
         ${labels.map((opt, i) => {
           let extraClass = prevAns?.answer === i ? 'selected' : '';
-          // Only show correct/wrong in Review Mode when confirmed!
-          if (quiz.isReviewMode && quiz.answerConfirmed) {
+          // Only show correct/wrong in Review Mode when confirmed AND answered (or Admin)!
+          if (canRevealReviewAnswer) {
             if (i === q.correct_answer) extraClass += ' correct';
             else if (prevAns?.answer === i) extraClass += ' wrong';
           }
@@ -476,21 +485,30 @@ function renderQuizQuestion() {
           let rightSide = '';
           if (quiz.isReviewMode && quiz.answerConfirmed) {
             const userAns = prevAns?.answer?.find(a => a.left === i)?.right;
-            const isCorrect = _isMatchingPairCorrect(pairs, i, userAns);
-            const rightText = (userAns !== undefined && pairs[userAns] !== undefined)
-              ? (typeof pairs[userAns] === 'object' ? pairs[userAns].right : pairs[userAns])
-              : 'لم يتم الاختيار';
-            const correctText = typeof pair === 'object' ? pair.right : pair;
-            rightSide = `
-              <div style="margin-top:8px; padding:10px; border-radius:8px; background: ${isCorrect ? 'var(--success)' : 'var(--danger)'}; color: white; font-size: 0.9rem;">
-                ${isCorrect ? '✓ ' : '✗ '}${rightText}
-              </div>
-              ${!isCorrect ? `
-                <div style="margin-top:6px; padding:8px 10px; border-radius:8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #047857; font-size: 0.85rem; font-weight: 700;">
-                  ✓ الإجابة الصحيحة: ${correctText}
+            const hasPairAns = userAns !== undefined && userAns !== null && pairs[userAns] !== undefined;
+            if (!isAdminUser && !hasPairAns) {
+              rightSide = `
+                <div style="margin-top:8px; padding:10px; border-radius:8px; background: rgba(100, 116, 139, 0.1); border: 1px solid var(--border); color: var(--text-muted); font-size: 0.85rem; font-weight: 600;">
+                  🔒 لم يتم الاختيار (الإجابة مخفية)
                 </div>
-              ` : ''}
-            `;
+              `;
+            } else {
+              const isCorrect = _isMatchingPairCorrect(pairs, i, userAns);
+              const rightText = hasPairAns
+                ? (typeof pairs[userAns] === 'object' ? pairs[userAns].right : pairs[userAns])
+                : 'لم يتم الاختيار';
+              const correctText = typeof pair === 'object' ? pair.right : pair;
+              rightSide = `
+                <div style="margin-top:8px; padding:10px; border-radius:8px; background: ${isCorrect ? 'var(--success)' : 'var(--danger)'}; color: white; font-size: 0.9rem;">
+                  ${isCorrect ? '✓ ' : '✗ '}${rightText}
+                </div>
+                ${!isCorrect ? `
+                  <div style="margin-top:6px; padding:8px 10px; border-radius:8px; background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); color: #047857; font-size: 0.85rem; font-weight: 700;">
+                    ✓ الإجابة الصحيحة: ${correctText}
+                  </div>
+                ` : ''}
+              `;
+            }
           } else {
             const selectedRight = prevAns?.answer?.find(a => a.left === i)?.right;
             rightSide = `
@@ -515,7 +533,7 @@ function renderQuizQuestion() {
   }
 
   let explanationHtml = '';
-  if (quiz.isReviewMode && quiz.answerConfirmed) {
+  if (canRevealReviewAnswer) {
     const essayModelAns = (q.type === 'essay' && typeof q.correct_answer === 'string' && q.correct_answer.trim() && q.correct_answer.trim() !== 'null')
       ? q.correct_answer.trim()
       : '';
@@ -539,6 +557,12 @@ function renderQuizQuestion() {
         </div>
       `;
     }
+  } else if (quiz.isReviewMode && quiz.answerConfirmed) {
+    explanationHtml = `
+      <div style="margin-top:16px; padding:12px 16px; border-radius:10px; background:rgba(100,116,139,0.08); border:1px solid var(--border); color:var(--text-muted); font-size:0.86rem; font-weight:600; text-align:right;">
+        🔒 لم يتم الإجابة على هذا السؤال — الإجابة الصحيحة والتعليل مخفيان.
+      </div>
+    `;
   }
 
   // Timer badge
@@ -922,8 +946,9 @@ function confirmSubmitQuiz() {
         لقد قمت بالإجابة على <strong>${answeredCount}</strong> من أصل <strong>${total}</strong> سؤالاً.<br>
         يوجد <strong style="color: var(--danger); font-size: 1.1rem;">${unansweredCount}</strong> سؤالاً بدون إجابة.
       </p>
-      <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px;">
-        يمكنك العودة إلى لوحة الأسئلة واختيار أي سؤال لإكماله، أو تسليم الاختبار الآن.
+      <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6;">
+        يمكنك العودة إلى لوحة الأسئلة لإكمالها، أو التسليم الآن.<br>
+        <span style="color: var(--warning); font-weight: 700;">ملاحظة: الأسئلة غير المجاب عنها ستظهر بعد التسليم بدون تصحيح أو تعليل.</span>
       </div>
       <div class="modal-footer" style="justify-content: center; gap: 12px;">
         <button type="button" class="btn btn-secondary" onclick="closeSubmitConfirmModal()">
@@ -1002,6 +1027,7 @@ async function submitQuiz() {
   let objectiveScore = 0;
   let objectiveMaxScore = 0;
   let objectiveCount = 0;
+  let answeredObjectiveCount = 0;
   let essayMaxScore = 0;
   let essayCount = 0;
   let answeredEssayCount = 0;
@@ -1018,6 +1044,12 @@ async function submitQuiz() {
     } else {
       objectiveCount++;
       objectiveMaxScore += pts;
+      const isObjAnswered = q.type === 'matching'
+        ? (Array.isArray(a?.answer) && a.answer.length > 0)
+        : (a && a.answer !== '' && a.answer !== null && a.answer !== undefined && !isNaN(Number(a.answer)));
+      if (isObjAnswered) {
+        answeredObjectiveCount++;
+      }
       if (a && a.isCorrect) {
         objectiveScore += pts;
       }
@@ -1025,8 +1057,10 @@ async function submitQuiz() {
   });
 
   quiz.score = objectiveScore;
+  const isAdminUser = String(state.user?.role || '').toLowerCase() === 'admin';
   const hasEssay = essayCount > 0;
   const hasObjective = objectiveCount > 0;
+  const allObjectiveAnswered = hasObjective && answeredObjectiveCount === objectiveCount;
   const objColor = _scoreColor(objectiveScore, objectiveMaxScore);
   const objPct = objectiveMaxScore > 0 ? Math.round((objectiveScore / objectiveMaxScore) * 100) : 0;
 
@@ -1038,13 +1072,11 @@ async function submitQuiz() {
     const isCorrect = ans?.isCorrect;
     const hasEssayAns = isEssay && ans && ans.answer !== null && ans.answer !== undefined && String(ans.answer).trim() !== '';
 
-    const rgb = isEssay ? '245,158,11' : isCorrect ? '16,185,129' : '239,68,68';
-    const sColor = isEssay ? '#d97706' : isCorrect ? 'var(--success)' : 'var(--danger)';
-    const statusIcon = isEssay ? ICONS.fileText || ICONS.clock : isCorrect ? ICONS.checkCircle : ICONS.alert;
-    const statusText = isEssay
-      ? (hasEssayAns ? 'مقالي — بانتظار التقييم' : 'مقالي — لم يُحل (مراجعة الإجابة)')
-      : (isCorrect ? 'إجابة صحيحة ✓' : 'إجابة خاطئة ✗');
-
+    let canRevealExplanation = false;
+    let rgb = '100,116,139';
+    let sColor = 'var(--text-muted)';
+    let statusIcon = ICONS.fileText || ICONS.clock;
+    let statusText = 'لم تتم الإجابة';
     let questionReviewBodyHtml = '';
 
     if (q.type === 'mcq' || q.type === 'true_false') {
@@ -1057,16 +1089,27 @@ async function submitQuiz() {
       const correctIdx = (q.correct_answer !== '' && q.correct_answer !== null && q.correct_answer !== undefined && !isNaN(Number(q.correct_answer)))
         ? Number(q.correct_answer)
         : -1;
+      const canReveal = isAdminUser || hasStudentChoice;
+      canRevealExplanation = canReveal;
+
+      if (canReveal) {
+        rgb = isCorrect ? '16,185,129' : '239,68,68';
+        sColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+        statusIcon = isCorrect ? ICONS.checkCircle : ICONS.alert;
+        statusText = hasStudentChoice
+          ? (isCorrect ? 'إجابة صحيحة ✓' : 'إجابة خاطئة ✗')
+          : 'معاينة الأدمن (لم يُحل)';
+      }
 
       questionReviewBodyHtml = `
         ${!hasStudentChoice ? `
-          <div style="margin-bottom:8px; padding:6px 12px; border-radius:8px; background:rgba(239,68,68,0.08); color:var(--danger); font-size:0.82rem; font-weight:700; display:inline-block;">
-            ⚠️ لم يتم اختيار إجابة لهذا السؤال
+          <div style="margin-bottom:8px; padding:6px 12px; border-radius:8px; background:${isAdminUser ? 'rgba(99,102,241,0.08)' : 'rgba(100,116,139,0.1)'}; color:${isAdminUser ? 'var(--primary)' : 'var(--text-muted)'}; font-size:0.82rem; font-weight:700; display:inline-block;">
+            ${isAdminUser ? '👁️ وضع الأدمن: لم يتم اختيار إجابة (الإجابة الصحيحة موضحة بالأسفل)' : '🔒 لم يتم الإجابة على هذا السؤال — يظهر السؤال بدون تصحيح'}
           </div>
         ` : ''}
         <div style="display:flex; flex-direction:column; gap:8px; margin-top:4px;">
           ${optsList.map((optText, optIdx) => {
-            const isCorrectOpt = optIdx === correctIdx;
+            const isCorrectOpt = canReveal && optIdx === correctIdx;
             const isStudentOpt = hasStudentChoice && optIdx === studentIdx;
 
             let optBg = 'rgba(0,0,0,0.02)';
@@ -1106,7 +1149,8 @@ async function submitQuiz() {
         </div>
       `;
     } else if (isEssay) {
-      const studentEssayText = hasEssayAns ? ans.answer : '(لم يكتب الطالب إجابة — متروك لضيق وقت الحصة)';
+      const canRevealEssay = isAdminUser || hasEssayAns || allObjectiveAnswered;
+      const studentEssayText = hasEssayAns ? ans.answer : '(لم يكتب الطالب إجابة)';
       const rawModelAns = (q.correct_answer !== null && q.correct_answer !== undefined && String(q.correct_answer).trim() !== '' && String(q.correct_answer).trim() !== 'null')
         ? String(q.correct_answer).trim()
         : '';
@@ -1114,7 +1158,18 @@ async function submitQuiz() {
         ? String(q.explanation).trim()
         : '';
 
-      questionReviewHtmlEssay: {
+      if (canRevealEssay) {
+        rgb = '245,158,11';
+        sColor = '#d97706';
+        statusIcon = ICONS.fileText || ICONS.clock;
+        statusText = hasEssayAns
+          ? 'مقالي — بانتظار التقييم'
+          : (isAdminUser ? 'مقالي — معاينة الأدمن' : 'مقالي — لم يُحل (مراجعة الإجابة)');
+      } else {
+        statusText = 'مقالي — لم تتم الإجابة';
+      }
+
+      if (canRevealEssay) {
         questionReviewBodyHtml = `
           <div style="padding:10px 14px; border-radius:10px; background:rgba(0,0,0,0.025); border:1px solid var(--border); margin-bottom:8px;">
             <span style="color:var(--text-muted); font-size:0.82rem; font-weight:700; display:block; margin-bottom:4px;">إجابتك:</span>
@@ -1141,29 +1196,94 @@ async function submitQuiz() {
             </div>
           `}
         `;
+      } else {
+        questionReviewBodyHtml = `
+          <div style="padding:10px 14px; border-radius:10px; background:rgba(100,116,139,0.08); border:1px solid var(--border); color:var(--text-muted); font-size:0.84rem; font-weight:600;">
+            🔒 لم يتم الإجابة على هذا السؤال — أجب عن أسئلة الاختبار أولاً لتظهر الإجابة النموذجية.
+          </div>
+        `;
       }
     } else if (q.type === 'matching') {
       const pairs = Array.isArray(q.options) ? q.options : [];
-      questionReviewBodyHtml = `
-        <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
-          ${pairs.map((pair, pIdx) => {
-            const leftText = typeof pair === 'object' ? pair.left : pair;
-            const correctRightText = typeof pair === 'object' ? pair.right : pair;
-            const userMatchIdx = Array.isArray(ans?.answer) ? ans.answer.find(m => m.left === pIdx)?.right : undefined;
-            const userRightText = (userMatchIdx !== undefined && pairs[userMatchIdx] !== undefined)
-              ? (typeof pairs[userMatchIdx] === 'object' ? pairs[userMatchIdx].right : pairs[userMatchIdx])
-              : 'لم يتم الاختيار';
-            const matchOk = _isMatchingPairCorrect(pairs, pIdx, userMatchIdx);
-            return `
-              <div style="padding:8px 12px; border-radius:8px; background:${matchOk ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'}; border:1px solid ${matchOk ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}; font-size:0.86rem;">
-                <strong>${leftText}</strong> ←
-                <span style="color:${matchOk ? '#059669' : '#dc2626'}; font-weight:700;">إجابتك: ${userRightText}</span>
-                ${!matchOk ? ` | <span style="color:#059669; font-weight:700;">الصحيح: ${correctRightText}</span>` : ' ✓'}
-              </div>
-            `;
-          }).join('')}
-        </div>
-      `;
+      const answeredPairs = Array.isArray(ans?.answer)
+        ? ans.answer.filter(m => m && m.right !== undefined && m.right !== null && !isNaN(Number(m.right)))
+        : [];
+      const hasAnyMatch = answeredPairs.length > 0;
+      const hasAllMatches = pairs.length > 0 && answeredPairs.length === pairs.length;
+      const canRevealAll = isAdminUser || hasAllMatches;
+      canRevealExplanation = canRevealAll;
+
+      if (isAdminUser || hasAnyMatch) {
+        rgb = isCorrect ? '16,185,129' : '239,68,68';
+        sColor = isCorrect ? 'var(--success)' : 'var(--danger)';
+        statusIcon = isCorrect ? ICONS.checkCircle : ICONS.alert;
+        statusText = hasAnyMatch
+          ? (isCorrect ? 'إجابة صحيحة ✓' : (hasAllMatches ? 'إجابة خاطئة ✗' : 'إجابة غير مكتملة'))
+          : 'معاينة الأدمن (لم يُحل)';
+      }
+
+      if (!isAdminUser && !hasAnyMatch) {
+        const shuffledRightIndices = _getShuffledMatchingIndices(q);
+        questionReviewBodyHtml = `
+          <div style="margin-bottom:8px; padding:6px 12px; border-radius:8px; background:rgba(100,116,139,0.1); color:var(--text-muted); font-size:0.82rem; font-weight:700; display:inline-block;">
+            🔒 لم يتم الإجابة على هذا السؤال — يظهر السؤال بدون تصحيح
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:10px; margin-top:4px;">
+            <div style="padding:10px 12px; border-radius:10px; background:rgba(0,0,0,0.02); border:1px solid var(--border);">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">العناصر:</div>
+              ${pairs.map((pair, pIdx) => `
+                <div style="padding:6px 8px; border-bottom:${pIdx < pairs.length - 1 ? '1px solid var(--border)' : 'none'}; font-size:0.86rem; font-weight:600;">
+                  ${pIdx + 1}. ${typeof pair === 'object' ? pair.left : pair}
+                </div>
+              `).join('')}
+            </div>
+            <div style="padding:10px 12px; border-radius:10px; background:rgba(0,0,0,0.02); border:1px solid var(--border);">
+              <div style="font-size:0.78rem; font-weight:800; color:var(--text-muted); margin-bottom:6px;">الاختيارات المتاحة:</div>
+              ${shuffledRightIndices.map((origIdx, rIdx) => {
+                const pair = pairs[origIdx];
+                return `
+                  <div style="padding:6px 8px; border-bottom:${rIdx < shuffledRightIndices.length - 1 ? '1px solid var(--border)' : 'none'}; font-size:0.86rem;">
+                    • ${typeof pair === 'object' ? pair.right : pair}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        questionReviewBodyHtml = `
+          <div style="display:flex; flex-direction:column; gap:6px; margin-top:4px;">
+            ${pairs.map((pair, pIdx) => {
+              const leftText = typeof pair === 'object' ? pair.left : pair;
+              const correctRightText = typeof pair === 'object' ? pair.right : pair;
+              const userMatchIdx = Array.isArray(ans?.answer) ? ans.answer.find(m => m.left === pIdx)?.right : undefined;
+              const hasPairChoice = userMatchIdx !== undefined && userMatchIdx !== null && !isNaN(Number(userMatchIdx)) && pairs[userMatchIdx] !== undefined;
+              const userRightText = hasPairChoice
+                ? (typeof pairs[userMatchIdx] === 'object' ? pairs[userMatchIdx].right : pairs[userMatchIdx])
+                : 'لم يتم الاختيار';
+              const matchOk = hasPairChoice && _isMatchingPairCorrect(pairs, pIdx, userMatchIdx);
+              const canRevealPair = isAdminUser || hasPairChoice;
+
+              if (!canRevealPair) {
+                return `
+                  <div style="padding:8px 12px; border-radius:8px; background:rgba(100,116,139,0.06); border:1px solid var(--border); font-size:0.86rem; color:var(--text-muted);">
+                    <strong style="color:var(--text-primary);">${leftText}</strong> ←
+                    <span>لم يتم الاختيار (الإجابة مخفية)</span>
+                  </div>
+                `;
+              }
+
+              return `
+                <div style="padding:8px 12px; border-radius:8px; background:${matchOk ? 'rgba(16,185,129,0.08)' : 'rgba(239,68,68,0.08)'}; border:1px solid ${matchOk ? 'rgba(16,185,129,0.3)' : 'rgba(239,68,68,0.3)'}; font-size:0.86rem;">
+                  <strong>${leftText}</strong> ←
+                  <span style="color:${matchOk ? '#059669' : '#dc2626'}; font-weight:700;">إجابتك: ${userRightText}</span>
+                  ${!matchOk ? ` | <span style="color:#059669; font-weight:700;">الصحيح: ${correctRightText}</span>` : ' ✓'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
     }
 
     reviewHtml += `
@@ -1184,7 +1304,7 @@ async function submitQuiz() {
         <div style="font-size:0.88rem; display:flex; flex-direction:column; gap:8px;">
           ${questionReviewBodyHtml}
 
-          ${q.explanation && !isEssay ? `
+          ${q.explanation && !isEssay && canRevealExplanation ? `
             <div style="margin-top:6px; padding:10px 14px;
                         background:rgba(99,102,241,0.07);
                         border-right:3px solid var(--primary);
@@ -1198,6 +1318,7 @@ async function submitQuiz() {
 
   // ─── Build separate score cards for Objective vs Essay ─────────────────────
   let scoreBreakdownHtml = '';
+  const canShowUnansweredEssays = isAdminUser || allObjectiveAnswered;
   if (hasObjective && hasEssay) {
     scoreBreakdownHtml = `
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:16px; margin:18px 0 8px; text-align:center;">
@@ -1213,7 +1334,7 @@ async function submitQuiz() {
             النسبة: ${objPct}%
           </div>
           <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
-            تم تصحيحها تلقائياً (${objectiveCount} ${objectiveCount === 1 ? 'سؤال' : 'أسئلة'})
+            تم حل ${answeredObjectiveCount} من ${objectiveCount} ${objectiveCount === 1 ? 'سؤال' : 'أسئلة'} موضوعية
           </div>
         </div>
 
@@ -1229,7 +1350,9 @@ async function submitQuiz() {
           <div style="font-size:0.78rem; color:var(--text-muted); margin-top:4px;">
             ${answeredEssayCount > 0
               ? `أجبت على ${answeredEssayCount} من ${essayCount} أسئلة مقالية`
-              : `عددها ${essayCount} أسئلة — إجاباتها النموذجية موضحة بالأسفل 👇`}
+              : (canShowUnansweredEssays
+                ? `عددها ${essayCount} أسئلة — إجاباتها النموذجية موضحة بالأسفل 👇`
+                : `عددها ${essayCount} أسئلة — أكمل حل الاختبار لتظهر إجاباتها النموذجية`)}
           </div>
         </div>
       </div>
@@ -1240,12 +1363,13 @@ async function submitQuiz() {
         ${objectiveScore}<span style="font-size:1.3rem; font-weight:500; color:var(--text-muted);"> / ${objectiveMaxScore}</span>
       </div>
       <div style="font-size:1rem; font-weight:700; color:${objColor};">${objPct}%</div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-top:4px;">تم حل ${answeredObjectiveCount} من ${objectiveCount} أسئلة</div>
     `;
   } else {
     scoreBreakdownHtml = `
       <div style="padding:16px; border-radius:12px; background:rgba(245,158,11,0.08); border:1px solid rgba(245,158,11,0.25); margin-top:12px;">
         <div style="font-size:1.3rem; font-weight:800; color:#d97706;">أسئلة مقالية (${essayMaxScore} درجات)</div>
-        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">يمكنك مراجعة الإجابات النموذجية لجميع الأسئلة بالأسفل.</p>
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-top:4px;">${(isAdminUser || answeredEssayCount > 0) ? 'يمكنك مراجعة الإجابات النموذجية للأسئلة التي أجبت عنها بالأسفل.' : 'أجب عن الأسئلة أولاً لتظهر الإجابات النموذجية.'}</p>
       </div>
     `;
   }
@@ -1261,7 +1385,7 @@ async function submitQuiz() {
         ${scoreBreakdownHtml}
       </div>
 
-      <h3 style="margin-bottom:16px; font-size:1.05rem;">📋 مراجعة الأسئلة والاختيارات والإجابات النموذجية</h3>
+      <h3 style="margin-bottom:16px; font-size:1.05rem;">📋 مراجعة الأسئلة والاختيارات ${isAdminUser ? 'والإجابات النموذجية (وضع الأدمن)' : '(التصحيح يظهر فقط للأسئلة التي قمت بحلها)'}</h3>
       ${reviewHtml}
 
       <button class="btn btn-primary w-full" style="margin-top:8px;" onclick="navigateTo('dashboard')">
