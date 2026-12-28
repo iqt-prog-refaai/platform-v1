@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>الدرس 4-3: طرق تقييم المواقع الإلكترونية | درس تفاعلي</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --text-main: #0F172A;
+      --text-secondary: #334155;
+      --text-muted: #64748B;
+      --border-hairline: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --accent-primary: #0284C7;
+      --accent-primary-hover: #0369A1;
+      --accent-primary-soft: #E0F2FE;
+      --accent-primary-border: #BAE6FD;
+
+      --qual-color: #7C3AED;
+      --qual-soft: #F5F3FF;
+      --qual-border: #DDD6FE;
+
+      --quant-color: #0284C7;
+      --quant-soft: #E0F2FE;
+      --quant-border: #BAE6FD;
+
+      --semantic-nominal: #059669;
+      --semantic-nominal-soft: #ECFDF5;
+      --semantic-nominal-border: #A7F3D0;
+
+      --semantic-warning: #D97706;
+      --semantic-warning-soft: #FFFBEB;
+      --semantic-warning-border: #FDE68A;
+
+      --semantic-danger: #DC2626;
+      --semantic-danger-soft: #FEF2F2;
+      --semantic-danger-border: #FECACA;
+
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 6px;
+      --shadow-soft: 0 2px 10px rgba(15, 23, 42, 0.04);
+      --transition-fast: 160ms cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-main);
+      line-height: 1.65;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Top Bar Contract: 1-row, 3-zone */
+    .top-bar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.7rem 1.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2rem;
+    }
+
+    .brand-wordmark {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .top-nav {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .top-nav::-webkit-scrollbar {
+      display: none;
+    }
+
+    .top-nav a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      padding: 0.25rem 0;
+      border-bottom: 2px solid transparent;
+      transition: color var(--transition-fast), border-color var(--transition-fast);
+    }
+
+    .top-nav a:hover,
+    .top-nav a.active {
+      color: var(--accent-primary);
+      border-bottom-color: var(--accent-primary);
+    }
+
+    .top-cta {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-decoration: none;
+      transition: background-color var(--transition-fast), transform var(--transition-fast);
+    }
+
+    .top-cta:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .top-cta:focus-visible,
+    button:focus-visible,
+    select:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent-primary);
+      outline-offset: 2px;
+    }
+
+    /* Container */
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 4rem;
+    }
+
+    /* Hero */
+    .hero-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .metadata-line {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+    }
+
+    .hero-title {
+      font-size: clamp(1.75rem, 3vw, 2.45rem);
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.25;
+      margin-bottom: 0.9rem;
+      text-wrap: balance;
+    }
+
+    .hero-lead {
+      font-size: 1.04rem;
+      color: var(--text-secondary);
+      max-width: 75ch;
+      margin-bottom: 1.65rem;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      padding-top: 1.5rem;
+      border-top: 1px solid var(--border-hairline);
+    }
+
+    .info-block {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+    }
+
+    .info-block h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.65rem;
+    }
+
+    .info-block ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .info-block li {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      position: relative;
+      padding-right: 1rem;
+    }
+
+    .info-block li::before {
+      content: "•";
+      position: absolute;
+      right: 0;
+      color: var(--accent-primary);
+      font-weight: 800;
+    }
+
+    .concepts-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem 0.75rem;
+      margin-top: 0.85rem;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .key-question-banner {
+      margin-top: 1.25rem;
+      background: var(--accent-primary-soft);
+      border: 1px solid var(--accent-primary-border);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .key-question-text {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #0C4A6E;
+    }
+
+    .key-question-answer {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 1rem 1.25rem;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    /* Section Architecture */
+    .lesson-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      padding: 2rem;
+      margin-bottom: 2.25rem;
+      scroll-margin-top: 4.75rem;
+    }
+
+    .section-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .section-kicker {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.3rem;
+    }
+
+    .section-title {
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      font-weight: 800;
+      color: var(--text-main);
+      margin-bottom: 0.45rem;
+      text-wrap: balance;
+    }
+
+    .section-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      max-width: 72ch;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast), transform var(--transition-fast);
+      border: 1px solid transparent;
+      min-height: 40px;
+    }
+
+    .btn-primary {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-main);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+    }
+
+    .btn-nominal {
+      background: var(--semantic-nominal);
+      color: #FFFFFF;
+    }
+
+    .btn-nominal:hover {
+      background: #047857;
+    }
+
+    /* Segmented Tabs */
+    .segmented-bar {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      padding: 0.3rem;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: 1.25rem;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 0.45rem 0.95rem;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 38px;
+      transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+    }
+
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent-primary);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    }
+
+    /* Clean Tables */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      margin: 1.25rem 0;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      text-align: right;
+    }
+
+    table.data-table th {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      font-weight: 800;
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 0.9rem 1rem;
+      border-bottom: 1px solid var(--border-hairline);
+      color: var(--text-secondary);
+      vertical-align: top;
+      line-height: 1.65;
+    }
+
+    table.data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* Comparison Split */
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .compare-panel {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+    }
+
+    .compare-panel.qual {
+      background: var(--qual-soft);
+      border-color: var(--qual-border);
+    }
+
+    .compare-panel.quant {
+      background: var(--quant-soft);
+      border-color: var(--quant-border);
+    }
+
+    .panel-kicker {
+      font-size: 0.8rem;
+      font-weight: 800;
+      margin-bottom: 0.35rem;
+    }
+
+    .compare-panel.qual .panel-kicker { color: var(--qual-color); }
+    .compare-panel.quant .panel-kicker { color: var(--quant-color); }
+
+    .compare-panel h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin-bottom: 0.5rem;
+      color: var(--text-main);
+    }
+
+    .compare-panel p {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 0.85rem;
+    }
+
+    .tech-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .tech-list li {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-sm);
+      padding: 0.65rem 0.85rem;
+      font-size: 0.89rem;
+      color: var(--text-secondary);
+    }
+
+    .tech-list strong {
+      color: var(--text-main);
+    }
+
+    /* Callout Notes (clean all-around border, zero thick left stripe) */
+    .note-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.25rem 0;
+      font-size: 0.93rem;
+      color: var(--text-secondary);
+    }
+
+    .note-box.highlight {
+      background: var(--semantic-warning-soft);
+      border-color: var(--semantic-warning-border);
+      color: #78350F;
+    }
+
+    .note-box.nominal {
+      background: var(--semantic-nominal-soft);
+      border-color: var(--semantic-nominal-border);
+      color: #065F46;
+    }
+
+    .note-box strong {
+      color: var(--text-main);
+    }
+
+    .note-box.highlight strong { color: #78350F; }
+    .note-box.nominal strong { color: #065F46; }
+
+    /* Two-Zone Interactive Sandbox Layout */
+    .sandbox-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+      gap: 1.5rem;
+      align-items: start;
+      margin-top: 1.25rem;
+    }
+
+    .sandbox-stage {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+    }
+
+    .sandbox-controls {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    /* Sliders */
+    .slider-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.75rem;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .slider-value {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-primary);
+      font-weight: 600;
+      direction: ltr;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .slider-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    /* Metric KPI Row */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .kpi-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.95rem;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-num {
+      font-family: 'IBM Plex Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.55rem;
+      font-weight: 600;
+      color: var(--text-main);
+      line-height: 1.2;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .kpi-state {
+      margin-top: 0.35rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .state-nominal { color: var(--semantic-nominal); }
+    .state-warn { color: var(--semantic-warning); }
+    .state-danger { color: var(--semantic-danger); }
+
+    /* Scenario Classifier Cards */
+    .classifier-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      margin-top: 1rem;
+    }
+
+    .classifier-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .classifier-prompt {
+      flex: 1;
+      min-width: 240px;
+      font-size: 0.93rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .classifier-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .choice-btn {
+      background: var(--bg-subtle);
+      color: var(--text-main);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.4rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 38px;
+      white-space: nowrap;
+      transition: all var(--transition-fast);
+    }
+
+    .choice-btn:hover {
+      border-color: var(--accent-primary);
+      color: var(--accent-primary);
+    }
+
+    .choice-btn.correct {
+      background: var(--semantic-nominal-soft);
+      border-color: var(--semantic-nominal);
+      color: #065F46;
+    }
+
+    .choice-btn.wrong {
+      background: var(--semantic-danger-soft);
+      border-color: var(--semantic-danger);
+      color: #991B1B;
+    }
+
+    .row-feedback {
+      width: 100%;
+      font-size: 0.85rem;
+      padding: 0.6rem 0.85rem;
+      border-radius: var(--radius-sm);
+      display: none;
+    }
+
+    /* Heuristic Inspection Mockup */
+    .mock-browser {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .mock-browser-bar {
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hairline);
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .mock-browser-body {
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .defect-zone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 1rem;
+      cursor: pointer;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+      position: relative;
+    }
+
+    .defect-zone:hover {
+      border-color: var(--accent-primary);
+      background: #F8FAFC;
+    }
+
+    .defect-zone.selected {
+      border: 2px solid var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .defect-zone.fixed {
+      border: 1.5px solid var(--semantic-nominal-border);
+      background: var(--semantic-nominal-soft);
+    }
+
+    .defect-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.6rem;
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .mock-form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      align-items: center;
+    }
+
+    .mock-input {
+      flex: 1;
+      min-width: 170px;
+      padding: 0.5rem 0.75rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+
+    /* Engineering Lab Table Inputs */
+    .eng-input {
+      width: 100%;
+      padding: 0.45rem 0.65rem;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text-main);
+      background: var(--bg-surface);
+    }
+
+    /* Quiz & Fill Blanks */
+    .blank-select {
+      padding: 0.3rem 0.6rem;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--text-main);
+      background: var(--bg-surface);
+      margin: 0 0.25rem;
+      cursor: pointer;
+    }
+
+    .blank-select.correct {
+      border-color: var(--semantic-nominal);
+      background: var(--semantic-nominal-soft);
+      color: #065F46;
+    }
+
+    .blank-select.wrong {
+      border-color: var(--semantic-danger);
+      background: var(--semantic-danger-soft);
+      color: #991B1B;
+    }
+
+    .quiz-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      padding: 1.25rem;
+      margin-bottom: 1rem;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-top: 0.85rem;
+    }
+
+    .quiz-opt-btn {
+      text-align: right;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 1rem;
+      font-family: inherit;
+      font-size: 0.91rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      min-height: 42px;
+    }
+
+    .quiz-opt-btn:hover {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+    }
+
+    .quiz-opt-btn.selected-multi {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      color: #0C4A6E;
+    }
+
+    .quiz-opt-btn.correct {
+      border-color: var(--semantic-nominal);
+      background: var(--semantic-nominal-soft);
+      color: #065F46;
+      font-weight: 700;
+    }
+
+    .quiz-opt-btn.wrong {
+      border-color: var(--semantic-danger);
+      background: var(--semantic-danger-soft);
+      color: #991B1B;
+    }
+
+    .quiz-feedback {
+      display: none;
+      margin-top: 0.85rem;
+      padding: 0.75rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.89rem;
+      font-weight: 600;
+      line-height: 1.65;
+    }
+
+    /* Accordion / Reveal */
+    .reveal-box {
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      overflow: hidden;
+      margin-top: 1rem;
+    }
+
+    .reveal-trigger {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0.95rem 1.15rem;
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      text-align: right;
+    }
+
+    .reveal-trigger:hover {
+      background: var(--bg-subtle);
+    }
+
+    .reveal-body {
+      display: none;
+      padding: 1rem 1.15rem 1.15rem;
+      border-top: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      line-height: 1.75;
+    }
+
+    .reveal-box.open .reveal-body {
+      display: block;
+    }
+
+    /* Footer */
+    .lesson-footer {
+      border-top: 1px solid var(--border-hairline);
+      padding: 1.75rem 0 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 900px) {
+      .sandbox-split {
+        grid-template-columns: 1fr;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 700px) {
+      .top-bar {
+        padding: 0.6rem 1rem;
+        gap: 0.85rem;
+      }
+      .top-nav {
+        display: none;
+      }
+      .container {
+        padding: 1.25rem 1rem 3rem;
+      }
+      .hero-section,
+      .lesson-section {
+        padding: 1.35rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      * {
+        transition: none !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar Contract: 3 zones only -->
+  <header class="top-bar">
+    <a href="#top" class="brand-wordmark">الدرس 4-3 · طرق تقييم المواقع</a>
+    <nav class="top-nav" aria-label="أقسام الدرس">
+      <a href="#sec-qual-quant">النوعي والكمي</a>
+      <a href="#sec-analytics">تحليلات الويب</a>
+      <a href="#sec-heuristic">التقييم الإرشادي</a>
+      <a href="#sec-engineer">فكّر كمهندس</a>
+      <a href="#sec-practice">التمارين</a>
+    </nav>
+    <a href="#sec-practice" class="top-cta">اختبر فهمك</a>
+  </header>
+
+  <main id="top" class="container">
+
+    <!-- HERO SECTION -->
+    <section class="hero-section">
+      <div class="metadata-line">
+        <span>الوحدة الرابعة</span>
+        <span aria-hidden="true">·</span>
+        <span>الدرس 4-3</span>
+        <span aria-hidden="true">·</span>
+        <span>الصفحات 81 – 86</span>
+        <span aria-hidden="true">·</span>
+        <span>درس تفاعلي شامل</span>
+      </div>
+
+      <h1 class="hero-title">طرق تقييم المواقع الإلكترونية</h1>
+      <p class="hero-lead">
+        بعد تخطيط الموقع من منظور المستخدم، نحتاج إلى أدلة لمعرفة ما إذا كان التصميم يعمل فعلًا لمستخدميه. تساعد الأرقام (التقييم الكمي) على وصف <strong>ما يحدث</strong>، بينما تساعد الطرق النوعية على فهم <strong>التجربة والأسباب المحتملة</strong>. والجمع بين الاثنين مع مراجعة الخبراء يعطي أوضح صورة لتحسين الموقع.
+      </p>
+
+      <div class="hero-grid">
+        <div class="info-block">
+          <h3>أهداف التعلم</h3>
+          <ul>
+            <li>ميّز بين التقييم النوعي والتقييم الكمي، واختر الطريقة المناسبة لسؤال تقييم محدد.</li>
+            <li>فسّر مؤشرات تحليلات الويب مثل <span class="mono">PV</span> و <span class="mono">CVR</span> مع مراعاة حدود كل مؤشر.</li>
+            <li>استخدم التقييم الإرشادي لتحديد مشكلة في واجهة المستخدم.</li>
+            <li>اجمع بين أكثر من نوع من الأدلة لتبرير توصية بتحسين موقع إلكتروني.</li>
+          </ul>
+        </div>
+
+        <div class="info-block">
+          <h3>خريطة الدرس والفكرة الأساسية</h3>
+          <p style="font-size: 0.92rem; color: var(--text-secondary);">
+            تُقيَّم المواقع الإلكترونية <strong>نوعيًا</strong> (لماذا — اختبارات قابلية الاستخدام، المقابلات، التقييم الإرشادي) و<strong>كميًا</strong> (كم — تحليلات الويب: <span class="mono">PV</span>، معدل الارتداد، <span class="mono">CVR</span>)؛ والجمع بين الاثنين يعطي أوضح صورة.
+          </p>
+          <div class="concepts-list" aria-label="المفاهيم الأساسية">
+            <span>التقييم النوعي</span>
+            <span aria-hidden="true">·</span>
+            <span>التقييم الكمي</span>
+            <span aria-hidden="true">·</span>
+            <span>تحليلات الويب</span>
+            <span aria-hidden="true">·</span>
+            <span>PV / معدل الارتداد / CVR</span>
+            <span aria-hidden="true">·</span>
+            <span>التقييم الإرشادي</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="key-question-banner">
+        <div class="key-question-text">
+          السؤال الرئيسي: كيف يمكن تقييم موقع إلكتروني، ولماذا من المفيد الجمع بين الأرقام وآراء المستخدمين؟
+        </div>
+        <button type="button" class="btn btn-secondary" id="toggleMainAnswerBtn" onclick="toggleMainQuestionAnswer()">
+          عرض إجابة السؤال الرئيسي
+        </button>
+      </div>
+      <div class="key-question-answer" id="mainQuestionAnswer">
+        <strong>إجابة السؤال الرئيسي (ص 85):</strong> يركز <strong>التقييم الكمي</strong> على قياس السلوك والنتائج بالأرقام، مثل إجمالي المشاهدات (<span class="mono">PV</span>) ومعدل التحويل (<span class="mono">CVR</span>)، مع تعريف كل مقياس وطريقة حسابه. ويساعد <strong>التقييم النوعي</strong> على فهم تجربة المستخدم والأسباب المحتملة من خلال اختبار قابلية الاستخدام والمقابلات، كما يراجع الخبراء الواجهة وفق قواعد إرشادية في <strong>التقييم الإرشادي</strong>. <strong>لا يفسر المؤشر الكمي السبب وحده</strong>، ولا تمثل الملاحظة النوعية جميع المستخدمين بالضرورة؛ لذلك قد تجمع الدراسة الواحدة بين الأدلة النوعية والكمية.
+      </div>
+    </section>
+
+    <!-- SECTION 1: QUALITATIVE VS QUANTITATIVE -->
+    <section id="sec-qual-quant" class="lesson-section">
+      <div class="section-header">
+        <div class="section-kicker">المحور الأول · ص 82</div>
+        <h2 class="section-title">1. التقييم النوعي والتقييم الكمي</h2>
+        <p class="section-desc">
+          تنقسم طرق التقييم عمومًا إلى فئتين رئيسيتين تُستخدمان في مجالات واسعة وتنطبق مفاهيمهما نفسها على تقييم المواقع الإلكترونية، وقد تجمع الدراسة الواحدة بين النوعين.
+        </p>
+      </div>
+
+      <div class="dual-grid">
+        <div class="compare-panel qual">
+          <div class="panel-kicker">يجيب عن سؤال: لماذا؟ · الفهم التفصيلي</div>
+          <h3>التقييم النوعي (Qualitative)</h3>
+          <p>
+            يستخدم الملاحظة والمقابلات والأدلة الوصفية لفهم تجربة المستخدم وأسباب السلوك والمشكلات المحتملة.
+          </p>
+          <ul class="tech-list">
+            <li><strong>اختبار قابلية الاستخدام:</strong> مراقبة العمليات الفعلية للمستخدمين لتحديد النقاط التي يصعب استخدامها.</li>
+            <li><strong>المقابلات:</strong> الاستماع إلى آراء المستخدمين المباشرة لفهم احتياجاتهم واستيائهم.</li>
+            <li><strong>التقييم الإرشادي:</strong> مراجعة خبراء لواجهة المستخدم استنادًا إلى قواعد عملية.</li>
+          </ul>
+        </div>
+
+        <div class="compare-panel quant">
+          <div class="panel-kicker">يجيب عن سؤال: كم؟ · القياس بالأرقام</div>
+          <h3>التقييم الكمي (Quantitative)</h3>
+          <p>
+            يستخدم البيانات العددية والمقاييس المحددة بوضوح لقياس السلوك والنتائج بالأرقام.
+          </p>
+          <ul class="tech-list">
+            <li><strong>تحليلات الويب:</strong> تحليل مؤشرات عددية مثل عدد مشاهدات الصفحة (<span class="mono">PV</span>) والوقت المستغرق ومعدل التحويل.</li>
+            <li><strong>اختبار <span class="mono">A/B</span>:</strong> مقارنة خيارين (نمطين من الصفحة) للتحقق بالأرقام من أيهما يؤدي إلى نتائج أفضل.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Interactive Lab 1: Two Tabs (Question Matcher + A/B Testing Simulator) -->
+      <div style="margin-top: 1.5rem;">
+        <div class="segmented-bar" role="tablist" aria-label="أنشطة المحور الأول">
+          <button type="button" class="seg-btn active" id="tabBtnMatch" onclick="switchSec1Tab('match')">
+            مختبر المطابقة: «كم؟» مقابل «لماذا؟»
+          </button>
+          <button type="button" class="seg-btn" id="tabBtnAB" onclick="switchSec1Tab('ab')">
+            محاكي اختبار A/B الكمي
+          </button>
+        </div>
+
+        <!-- Tab 1: Classifier -->
+        <div id="sec1TabMatch">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.6rem;">
+            <p style="font-size: 0.92rem; color: var(--text-secondary);">
+              <strong>توقّف وفكّر (ص 84):</strong> طابق كل سؤال أو طريقة تقييم بالفئة الأنسب لها (تقييم نوعي يجيب عن «لماذا؟» أم تقييم كمي يجيب عن «كم؟»):
+            </p>
+            <span id="classifierScore" class="tabular-nums" style="font-size: 0.88rem; font-weight: 800; color: var(--accent-primary);">
+              تم تصنيف: 0 / 5
+            </span>
+          </div>
+          <div id="classifierContainer" class="classifier-list"></div>
+        </div>
+
+        <!-- Tab 2: Mini A/B Test Simulator -->
+        <div id="sec1TabAB" style="display: none;">
+          <div class="sandbox-split">
+            <div class="sandbox-stage">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem;">
+                <strong style="font-size: 0.96rem;">مقارنة خيارين لزر التسجيل في صفحة دورة تدريبية</strong>
+                <span class="tabular-nums" id="abTotalSessions" style="font-size: 0.85rem; color: var(--text-muted); font-weight: 700;">إجمالي الجلسات: 0</span>
+              </div>
+
+              <div class="dual-grid" style="margin-bottom: 1rem;">
+                <!-- Version A -->
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem;">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: var(--text-muted); margin-bottom: 0.5rem;">النسخة A (تصميم تقليدي)</div>
+                  <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.85rem; text-align: center; margin-bottom: 0.85rem;">
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.5rem;">دورة أساسيات الويب</div>
+                    <span style="display: inline-block; padding: 0.35rem 0.75rem; background: #CBD5E1; color: #334155; border-radius: 4px; font-size: 0.82rem; font-weight: 600;">إرسال</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.86rem;">
+                    <span>الزوار: <strong id="abVisA" class="mono">0</strong></span>
+                    <span>التسجيلات: <strong id="abConvA" class="mono">0</strong></span>
+                  </div>
+                  <div style="margin-top: 0.5rem; font-size: 0.92rem; font-weight: 800; color: var(--text-main);">
+                    معدل التحويل: <span id="abRateA" class="mono">0.0%</span>
+                  </div>
+                </div>
+
+                <!-- Version B -->
+                <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem;">
+                  <div style="font-size: 0.8rem; font-weight: 800; color: var(--accent-primary); margin-bottom: 0.5rem;">النسخة B (نص واضح وتباين عالٍ)</div>
+                  <div style="background: var(--bg-subtle); border-radius: var(--radius-sm); padding: 0.85rem; text-align: center; margin-bottom: 0.85rem;">
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.5rem;">دورة أساسيات الويب</div>
+                    <span style="display: inline-block; padding: 0.4rem 0.9rem; background: var(--accent-primary); color: #FFFFFF; border-radius: 6px; font-size: 0.84rem; font-weight: 800;">سجّل مجانًا الآن</span>
+                  </div>
+                  <div style="display: flex; justify-content: space-between; font-size: 0.86rem;">
+                    <span>الزوار: <strong id="abVisB" class="mono">0</strong></span>
+                    <span>التسجيلات: <strong id="abConvB" class="mono">0</strong></span>
+                  </div>
+                  <div style="margin-top: 0.5rem; font-size: 0.92rem; font-weight: 800; color: var(--semantic-nominal);">
+                    معدل التحويل: <span id="abRateB" class="mono">0.0%</span>
+                  </div>
+                </div>
+              </div>
+
+              <div id="abResultNote" class="note-box" style="margin: 0;">
+                اضغط على <strong>«محاكاة 200 زائر»</strong> لتوزيع الزوار عشوائيًا بين النسختين ومراقبة أيهما يحقق نتائج أفضل كميًا.
+              </div>
+            </div>
+
+            <div class="sandbox-controls">
+              <strong style="font-size: 0.95rem;">أدوات التحكم في اختبار A/B</strong>
+              <p style="font-size: 0.86rem; color: var(--text-secondary);">
+                يقيس اختبار <span class="mono">A/B</span> بالأرقام أثر تغيير تصميمي محدد عبر مقارنة خيارين في نفس الظروف.
+              </p>
+              <button type="button" class="btn btn-primary" onclick="runABSimulation(200)">محاكاة 200 زائر</button>
+              <button type="button" class="btn btn-secondary" onclick="runABSimulation(1000)">محاكاة 1000 زائر</button>
+              <button type="button" class="btn btn-secondary" onclick="resetABSimulation()">إعادة التصفير</button>
+              <div style="font-size: 0.82rem; color: var(--text-muted); padding-top: 0.5rem; border-top: 1px solid var(--border-hairline);">
+                ملاحظة مهمة: يخبرك اختبار <span class="mono">A/B</span> <strong>أي خيار فاز وبكم</strong>، لكنه لا يشرح وحده مشاعر المستخدم أو سبب تفضيله دون بحث نوعي.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: WEB ANALYTICS METRICS -->
+    <section id="sec-analytics" class="lesson-section">
+      <div class="section-header">
+        <div class="section-kicker">المحور الثاني · ص 83</div>
+        <h2 class="section-title">2. المؤشرات الرئيسية في تحليلات الويب</h2>
+        <p class="section-desc">
+          <strong>تحليلات الويب:</strong> جمع وقياس وتحليل بيانات استخدام الموقع لفهم الوصول والتفاعل والنتائج. وهي إحدى أدوات التقييم الكمي، وتختلف أسماء المقاييس وطرق حسابها باختلاف الأداة وإعداداتها.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>المؤشر</th>
+              <th>المعنى الدقيق</th>
+              <th>الوصف وحدود المؤشر (مهم جدًا)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong><span class="mono">PV</span> (مشاهدات الصفحة)</strong></td>
+              <td>العدد الإجمالي لمرات مشاهدة الصفحة.</td>
+              <td>يقيس إجمالي مرات المشاهدة، وقد يشمل مشاهدات متكررة؛ <strong>ولا يساوي عدد الأشخاص الفريدين</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>معدل الارتداد<br><span class="mono" style="font-size:0.82rem; color:var(--text-muted);">Bounce Rate</span></strong></td>
+              <td>مؤشر للتفاعل تختلف طريقة حسابه بين أدوات التحليلات؛ لذلك يجب الرجوع إلى تعريف الأداة المستخدمة (ومن أمثلته المبسطة: نسبة الجلسات التي تنتهي بعد صفحة واحدة).</td>
+              <td>قد يساعد مع مؤشرات أخرى على ملاحظة ضعف التفاعل، <strong>لكنه لا يفسر السبب وحده</strong>.</td>
+            </tr>
+            <tr>
+              <td><strong>معدل التحويل<br><span class="mono" style="font-size:0.82rem; color:var(--text-muted);">CVR</span></strong></td>
+              <td>نسبة المستخدمين أو الجلسات التي حققت إجراءً مستهدفًا، مع تحديد المقام وطريقة الحساب.</td>
+              <td>مؤشر يساعد على قياس تحقيق هدف محدد، مثل التسجيل أو الشراء، بحسب هدف الموقع.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Interactive Lab 2: Live Web Analytics Sandbox -->
+      <div style="margin-top: 1.75rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
+          <h3 style="font-size: 1.08rem; font-weight: 800;">مختبر تحليلات الويب التفاعلي (جرّب المؤشرات وحدودها)</h3>
+          <div style="display: flex; gap: 0.45rem; flex-wrap: wrap;">
+            <button type="button" class="btn btn-secondary" style="font-size:0.8rem; padding:0.35rem 0.75rem;" onclick="applyAnalyticsPreset('gap')">سيناريو: PV مرتفع و CVR منخفض</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.8rem; padding:0.35rem 0.75rem;" onclick="applyAnalyticsPreset('bounce')">سيناريو: ارتداد مرتفع</button>
+            <button type="button" class="btn btn-secondary" style="font-size:0.8rem; padding:0.35rem 0.75rem;" onclick="applyAnalyticsPreset('healthy')">سيناريو: أداء متوازن</button>
+          </div>
+        </div>
+
+        <div class="sandbox-split">
+          <!-- Left/Top Stage: Visual Dashboard & SVG Funnel -->
+          <div class="sandbox-stage">
+            <div class="kpi-grid">
+              <div class="kpi-box">
+                <div class="kpi-label">مشاهدات الصفحة (PV)</div>
+                <div class="kpi-num" id="kpiPV">1,500</div>
+                <div class="kpi-state state-nominal" id="kpiPVNote">● يشمل مشاهدات متكررة</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">معدل الارتداد (Bounce)</div>
+                <div class="kpi-num" id="kpiBounce">40.0%</div>
+                <div class="kpi-state state-warn" id="kpiBounceNote">▲ يختلف حسب الأداة</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">معدل التحويل (CVR)</div>
+                <div class="kpi-num" id="kpiCVR">5.0%</div>
+                <div class="kpi-state state-nominal" id="kpiCVRNote">● المقام: إجمالي الجلسات</div>
+              </div>
+            </div>
+
+            <!-- Live SVG Bar Comparison: Unique Visitors vs PV vs Engaged vs Converted -->
+            <div style="background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+              <div style="font-size: 0.84rem; font-weight: 800; color: var(--text-main); margin-bottom: 0.75rem;">
+                تمثيل بصري مباشر: الفرق بين عدد المشاهدات والأشخاص الفريدين والتحويلات
+              </div>
+              <svg id="analyticsSvg" viewBox="0 0 600 185" width="100%" height="185" role="img" aria-label="رسم بياني لمؤشرات تحليلات الويب"></svg>
+            </div>
+
+            <!-- Formula & Diagnostic Interpretation -->
+            <div id="analyticsDiagnosis" class="note-box" style="margin: 0;"></div>
+          </div>
+
+          <!-- Right/Bottom Controls -->
+          <div class="sandbox-controls">
+            <strong style="font-size: 0.95rem;">اضبط بيانات زوار الموقع</strong>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slVisitors">عدد الزوار / الجلسات الفريدة</label>
+                <span class="slider-value" id="valVisitors">500 زائر</span>
+              </div>
+              <input type="range" id="slVisitors" min="100" max="1000" step="50" value="500" oninput="updateAnalyticsSim()" />
+              <span class="slider-hint">يمثل الأشخاص/الجلسات الفعلية (المقام لحساب النسب).</span>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slRepeats">متوسط مشاهدات كل زائر للصفحة</label>
+                <span class="slider-value" id="valRepeats">3.0 مرة</span>
+              </div>
+              <input type="range" id="slRepeats" min="1" max="6" step="0.5" value="3" oninput="updateAnalyticsSim()" />
+              <span class="slider-hint">تحديث الصفحة أو العودة إليها يرفع PV دون زيادة عدد الأشخاص الفريدين.</span>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slBounce">نسبة الجلسات المغادرة بعد صفحة واحدة</label>
+                <span class="slider-value" id="valBounce">40%</span>
+              </div>
+              <input type="range" id="slBounce" min="10" max="90" step="5" value="40" oninput="updateAnalyticsSim()" />
+              <span class="slider-hint">مثال مبسط لمعدل الارتداد (تذكر: تختلف طريقة حسابه حسب الأداة).</span>
+            </div>
+
+            <div class="slider-group">
+              <div class="slider-label-row">
+                <label for="slConv">عدد من حققوا الهدف (شراء / تسجيل)</label>
+                <span class="slider-value" id="valConv">25 مستخدمًا</span>
+              </div>
+              <input type="range" id="slConv" min="0" max="200" step="5" value="25" oninput="updateAnalyticsSim()" />
+              <span class="slider-hint">المعادلة: <span class="mono">CVR = (التحويلات ÷ الجلسات) × 100</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stop & Think p.83 -->
+      <div class="reveal-box" id="revStopThink83">
+        <button type="button" class="reveal-trigger" onclick="toggleReveal('revStopThink83')">
+          <span>توقّف وفكّر (ص 83): هل يخبرك عدّ الزيارات لماذا يغادر الناس الصفحة؟ أي طريقة تخبرك بذلك؟</span>
+          <span class="mono" style="font-size:0.85rem; color:var(--accent-primary);">عرض الإجابة</span>
+        </button>
+        <div class="reveal-body">
+          <strong>لا، لا يخبرك عدّ الزيارات أو الأرقام وحدها لماذا يغادر الناس الصفحة.</strong> الأرقام (مثل <span class="mono">PV</span> ومعدل الارتداد) تكشف فقط <em>ما يحدث</em> ومقداره. لمعرفة <strong>السبب (لماذا)</strong> نحتاج إلى <strong>التقييم النوعي</strong> مثل اختبار قابلية الاستخدام (مراقبة المستخدمين أثناء التصفح)، أو المقابلات، أو التقييم الإرشادي من قبل الخبراء.
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: HEURISTIC EVALUATION -->
+    <section id="sec-heuristic" class="lesson-section">
+      <div class="section-header">
+        <div class="section-kicker">المحور الثالث · ص 83</div>
+        <h2 class="section-title">3. التقييم الإرشادي (Heuristic Evaluation)</h2>
+        <p class="section-desc">
+          مراجعة يجريها <strong>خبراء</strong> لواجهة المستخدم (<span class="mono">UI</span>) استنادًا إلى قواعد أو مبادئ إرشادية عملية (<span class="mono">heuristics</span>). وهي شكل من أشكال <strong>التقييم النوعي</strong> تُستخدم إلى جانب اختبار قابلية الاستخدام وطرق أخرى لبحث أسباب مشكلات قابلية الاستخدام.
+        </p>
+      </div>
+
+      <div class="kpi-grid" style="margin-bottom: 1.5rem;">
+        <div class="kpi-box" style="background: var(--bg-subtle);">
+          <div class="kpi-label" style="color: var(--accent-primary);">القاعدة الإرشادية 1</div>
+          <h3 style="font-size: 1.02rem; font-weight: 800; margin-bottom: 0.35rem;">الاتساق (Consistency)</h3>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">ما إذا كان التصميم والعمليات والمصطلحات ومواقع الأزرار موحدة عبر الموقع.</p>
+        </div>
+        <div class="kpi-box" style="background: var(--bg-subtle);">
+          <div class="kpi-label" style="color: var(--accent-primary);">القاعدة الإرشادية 2</div>
+          <h3 style="font-size: 1.02rem; font-weight: 800; margin-bottom: 0.35rem;">منع الأخطاء (Error Prevention)</h3>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">ما إذا كان التصميم يجعل من الصعب على المستخدمين ارتكاب الأخطاء قبل وقوعها.</p>
+        </div>
+        <div class="kpi-box" style="background: var(--bg-subtle);">
+          <div class="kpi-label" style="color: var(--accent-primary);">القاعدة الإرشادية 3</div>
+          <h3 style="font-size: 1.02rem; font-weight: 800; margin-bottom: 0.35rem;">وضوح حالة النظام (System Status)</h3>
+          <p style="font-size: 0.88rem; color: var(--text-secondary);">ما إذا كانت حالة النظام موضحة بوضوح للمستخدمين (مثل مؤشرات المعالجة ورسائل أخطاء الإدخال).</p>
+        </div>
+      </div>
+
+      <!-- Interactive Lab 3: Heuristic Inspector -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <h3 style="font-size: 1.08rem; font-weight: 800;">مختبر الفحص الإرشادي: اكتشف 3 مشكلات في واجهة الموقع وأصلحها</h3>
+        <span id="heuristicProgress" class="tabular-nums" style="font-size: 0.88rem; font-weight: 800; color: var(--semantic-nominal);">
+          تم إصلاح: 0 / 3 مشكلات
+        </span>
+      </div>
+
+      <div class="sandbox-split">
+        <!-- Mock Website UI -->
+        <div class="mock-browser">
+          <div class="mock-browser-bar">
+            <span>واجهة تجريبية · صفحة إتمام طلب متجر كتب</span>
+            <span class="mono" style="font-size:0.78rem;">bookstore.example/checkout</span>
+          </div>
+          <div class="mock-browser-body">
+            <!-- Defect 1: Consistency -->
+            <div class="defect-zone selected" id="zone-consistency" onclick="selectDefect('consistency')">
+              <div class="defect-header">
+                <span id="badge-consistency" style="color: var(--semantic-danger);">▲ منطقة الفحص 1 · اضغط للتشخيص</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);">شريط التنقل والإجراءات</span>
+              </div>
+              <div id="content-consistency">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+                  <span style="font-size:0.86rem; color:var(--text-secondary);">صفحة السلة سمّت الزر <strong>«متابعة»</strong> بلون أزرق يمينًا، وهنا يظهر باسم مختلف ولون ومكان مختلفين:</span>
+                  <div style="display:flex; gap:0.5rem;">
+                    <span style="padding:0.35rem 0.7rem; background:#E2E8F0; color:#475569; border-radius:4px; font-size:0.8rem;">تنفيذ الآن</span>
+                    <span style="padding:0.35rem 0.7rem; background:#DC2626; color:#FFF; border-radius:4px; font-size:0.8rem;">رجوع</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Defect 2: Error Prevention -->
+            <div class="defect-zone" id="zone-prevention" onclick="selectDefect('prevention')">
+              <div class="defect-header">
+                <span id="badge-prevention" style="color: var(--semantic-danger);">▲ منطقة الفحص 2 · اضغط للتشخيص</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);">أزرار التأكيد والإلغاء</span>
+              </div>
+              <div id="content-prevention">
+                <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:0.65rem;">
+                  زر «إفراغ السلة وحذف البيانات فورًا» ملاصق لزر «إتمام الطلب» بنفس الشكل دون رسالة تأكيد:
+                </p>
+                <div class="mock-form-row">
+                  <span style="padding:0.45rem 0.85rem; background:var(--accent-primary); color:#FFF; border-radius:6px; font-size:0.84rem; font-weight:700;">إتمام الطلب</span>
+                  <span style="padding:0.45rem 0.85rem; background:var(--accent-primary); color:#FFF; border-radius:6px; font-size:0.84rem; font-weight:700;">حذف السلة فورًا</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Defect 3: System Status -->
+            <div class="defect-zone" id="zone-status" onclick="selectDefect('status')">
+              <div class="defect-header">
+                <span id="badge-status" style="color: var(--semantic-danger);">▲ منطقة الفحص 3 · اضغط للتشخيص</span>
+                <span style="font-size:0.78rem; color:var(--text-muted);">نموذج الإرسال ومعالجة الطلب</span>
+              </div>
+              <div id="content-status">
+                <p style="font-size:0.86rem; color:var(--text-secondary); margin-bottom:0.65rem;">
+                  أدخل المستخدم بريدًا ناقصًا وضغط «إرسال»، فتجمد الزر دون مؤشر معالجة ودون أي رسالة توضح الخطأ:
+                </p>
+                <div class="mock-form-row">
+                  <input type="text" class="mock-input" value="ahmed-without-at-sign" readonly aria-label="بريد إلكتروني غير صالح" />
+                  <span style="padding:0.45rem 0.85rem; background:#94A3B8; color:#FFF; border-radius:6px; font-size:0.84rem;">إرسال... (لا استجابة)</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Diagnostic Control Deck -->
+        <div class="sandbox-controls">
+          <strong style="font-size: 0.96rem;" id="inspectorTitle">تشخيص منطقة الفحص 1</strong>
+          <p style="font-size: 0.89rem; color: var(--text-secondary);" id="inspectorDesc">
+            انظر إلى شريط التنقل والأزرار في المنطقة المحددة: الأسماء والألوان والمواضع تتغير من صفحة لأخرى بشكل يربك المستخدم. أي قاعدة إرشادية تم انتهاكها؟
+          </p>
+
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <button type="button" class="choice-btn" style="text-align:right;" onclick="checkHeuristicDiagnosis('consistency')">1. الاتساق (توحيد التصميم والعمليات عبر الموقع)</button>
+            <button type="button" class="choice-btn" style="text-align:right;" onclick="checkHeuristicDiagnosis('prevention')">2. منع الأخطاء (تصعيب ارتكاب الأخطاء غير المقصودة)</button>
+            <button type="button" class="choice-btn" style="text-align:right;" onclick="checkHeuristicDiagnosis('status')">3. وضوح حالة النظام (مؤشرات المعالجة ورسائل الأخطاء)</button>
+          </div>
+
+          <div id="inspectorFeedback" class="note-box" style="margin: 0; display: none;"></div>
+          <button type="button" class="btn btn-secondary" onclick="resetHeuristicsLab()">إعادة ضبط مختبر الفحص</button>
+        </div>
+      </div>
+
+      <!-- Core Idea Box p.83 -->
+      <div class="note-box highlight" style="margin-top: 1.5rem; margin-bottom: 0;">
+        <strong>الفكرة الرئيسة (ص 83):</strong> لتقييم موقع إلكتروني جيدًا، اجمع بين <strong>«كم»</strong> الخاصة بالبيانات الكمية (<span class="mono">PV</span>، معدل الارتداد، <span class="mono">CVR</span>) و<strong>«لماذا»</strong> الخاصة بالطرق النوعية (اختبارات قابلية الاستخدام، المقابلات، التقييم الإرشادي) — <strong>فالأرقام تكشف ما يحدث، والمستخدمون يكشفون الأسباب</strong>.
+      </div>
+    </section>
+
+    <!-- SECTION 4: THINK LIKE AN ENGINEER + APPLY WHAT YOU LEARNED -->
+    <section id="sec-engineer" class="lesson-section">
+      <div class="section-header">
+        <div class="section-kicker">المحور الرابع · ص 84 – 85</div>
+        <h2 class="section-title">4. فكّر كمهندس: ابحث ثم قرر · وطبّق ما تعلمته</h2>
+        <p class="section-desc">
+          طبّق الجمع بين الأدلة الكمية والنوعية على حالتين واقعيتين من الكتاب المدرسي: متجر كتب إلكتروني صغير، وموقع مدرسة يعاني من ضعف التفاعل.
+        </p>
+      </div>
+
+      <div class="segmented-bar" role="tablist" aria-label="حالات التطبيق العملي">
+        <button type="button" class="seg-btn active" id="engTabBookstore" onclick="switchEngTab('bookstore')">
+          فكّر كمهندس: متجر الكتب (ص 85)
+        </button>
+        <button type="button" class="seg-btn" id="engTabSchool" onclick="switchEngTab('school')">
+          طبّق ما تعلمته: موقع المدرسة (ص 85)
+        </button>
+        <button type="button" class="seg-btn" id="engTabExam" onclick="switchEngTab('exam')">
+          سؤال على نمط الامتحان (6 درجات · ص 84)
+        </button>
+      </div>
+
+      <!-- Case 1: Bookstore -->
+      <div id="engPanelBookstore">
+        <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          <strong>السيناريو:</strong> متجر كتب إلكتروني صغير في مدينتك يريد معرفة ما إذا كان موقعه يعمل فعلًا لصالح العملاء. نفّذ الخطوات الهندسية الثلاث أدناه:
+        </p>
+
+        <!-- Step 1: Data Table -->
+        <div style="margin-bottom: 1.25rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.5rem;">
+            <strong style="font-size:0.96rem;">الخطوة 1 · اجمع البيانات (5 زملاء: رقم كمي + ملاحظة نوعية)</strong>
+            <button type="button" class="btn btn-secondary" style="font-size:0.8rem; padding:0.35rem 0.75rem;" onclick="loadBookstoreSample()">تعبئة بيانات تجريبية جاهزة</button>
+          </div>
+          <div class="table-wrap" style="margin: 0.5rem 0;">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>الزميل</th>
+                  <th>رقم كمي (عدد الصفحات المشاهَدة)</th>
+                  <th>ملاحظة نوعية (شيء واحد كان مربكًا)</th>
+                </tr>
+              </thead>
+              <tbody id="bookstoreTableBody"></tbody>
+            </table>
+          </div>
+          <div id="bookstoreSummaryBar" class="note-box" style="margin-top: 0.6rem; margin-bottom: 0;"></div>
+        </div>
+
+        <!-- Step 2 & 3: Analyze Signals & Decide -->
+        <div class="dual-grid" style="margin-bottom: 0;">
+          <div class="compare-panel" style="background: var(--bg-canvas);">
+            <strong style="display:block; margin-bottom:0.5rem; font-size:0.96rem;">الخطوة 2 · حلّل الإشارات (ارتفاع PV مع انخفاض CVR)</strong>
+            <p style="font-size:0.88rem; margin-bottom:0.75rem;">
+              ارتفاع <span class="mono">PV</span> مع انخفاض <span class="mono">CVR</span> يعني أن الزوار يصلون ويتصفحون لكنهم <strong>لا يكملون الشراء</strong>. ما الصعوبة الخفية التي قد لا تظهر في <span class="mono">PV</span>؟
+            </p>
+            <div style="display:flex; flex-direction:column; gap:0.45rem;">
+              <button type="button" class="choice-btn" style="text-align:right;" onclick="selectSignalInsight('mobile')">مستخدم الهاتف يجد زر «إتمام الطلب» صغيرًا أو خارج الشاشة</button>
+              <button type="button" class="choice-btn" style="text-align:right;" onclick="selectSignalInsight('first')">زائر لأول مرة يرتبك بسبب إلزامه بإنشاء حساب قبل رؤية تكلفة الشحن</button>
+            </div>
+            <div id="signalInsightOut" class="note-box nominal" style="display:none; margin-top:0.75rem; margin-bottom:0; font-size:0.86rem;"></div>
+          </div>
+
+          <div class="compare-panel" style="background: var(--bg-canvas);">
+            <strong style="display:block; margin-bottom:0.5rem; font-size:0.96rem;">الخطوة 3 · قرّر وقدّم دليلًا على إجابتك</strong>
+            <p style="font-size:0.88rem; margin-bottom:0.75rem;">أي منهجية توصي المتجر باعتمادها لتحسين المبيعات؟</p>
+            <div style="display:flex; flex-direction:column; gap:0.5rem;">
+              <button type="button" class="choice-btn" id="decBtnOwner" style="text-align:right;" onclick="decideBookstore('owner')">☐ الاعتماد على رأي صاحب المتجر فقط</button>
+              <button type="button" class="choice-btn" id="decBtnBoth" style="text-align:right;" onclick="decideBookstore('both')">☐ استخدام الطرق الكمية والنوعية معًا</button>
+            </div>
+            <div id="bookstoreDecisionOut" class="note-box" style="display:none; margin-top:0.75rem; margin-bottom:0; font-size:0.86rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Case 2: School Website -->
+      <div id="engPanelSchool" style="display: none;">
+        <p style="font-size: 0.93rem; color: var(--text-secondary); margin-bottom: 1rem;">
+          <strong>طبّق ما تعلمته (ص 85):</strong> إذا أظهرت أداة التحليلات مؤشرًا يشير إلى ضعف التفاعل في موقع مدرسة، كوّن خطة تقييم وتحسين متكاملة باختيار العناصر الثلاثة:
+        </p>
+
+        <div class="kpi-grid">
+          <div class="kpi-box" style="background: var(--bg-subtle);">
+            <label for="schoolMetric" style="display:block; font-size:0.85rem; font-weight:800; margin-bottom:0.45rem;">1. مقياس كمي لملاحظة المشكلة</label>
+            <select id="schoolMetric" class="eng-input" onchange="buildSchoolPlan()">
+              <option value="bounce">معدل الارتداد (Bounce Rate) المرتفع</option>
+              <option value="cvr">انخفاض معدل التحويل (CVR) لتحميل الجداول</option>
+              <option value="time">قصر الوقت المستغرق في صفحة الأخبار</option>
+            </select>
+          </div>
+          <div class="kpi-box" style="background: var(--bg-subtle);">
+            <label for="schoolQual" style="display:block; font-size:0.85rem; font-weight:800; margin-bottom:0.45rem;">2. طريقة نوعية لفهم سبب المشكلة</label>
+            <select id="schoolQual" class="eng-input" onchange="buildSchoolPlan()">
+              <option value="usability">اختبار قابلية الاستخدام مع أولياء الأمور والطلاب</option>
+              <option value="interviews">مقابلات مباشرة مع المستخدمين لمعرفة الصعوبات</option>
+              <option value="heuristic">التقييم الإرشادي للواجهة (الاتساق ومنع الأخطاء)</option>
+            </select>
+          </div>
+          <div class="kpi-box" style="background: var(--bg-subtle);">
+            <label for="schoolFix" style="display:block; font-size:0.85rem; font-weight:800; margin-bottom:0.45rem;">3. حل محتمل يحتاج إلى اختبار</label>
+            <select id="schoolFix" class="eng-input" onchange="buildSchoolPlan()">
+              <option value="nav">تبسيط القائمة الرئيسية واختبارها عبر اختبار A/B</option>
+              <option value="mobile">تحسين عرض الجداول على الهاتف وإعادة قياس الارتداد</option>
+              <option value="search">إضافة شريط بحث واضح ومقارنة CVR قبل وبعد</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="schoolPlanResult" class="note-box nominal" style="margin-bottom: 0;"></div>
+      </div>
+
+      <!-- Case 3: Exam Style Question -->
+      <div id="engPanelExam" style="display: none;">
+        <div class="note-box highlight" style="margin-top: 0;">
+          <strong>سؤال على نمط الامتحان (ص 84 — 6 درجات):</strong><br>
+          اشرح لماذا ينبغي لفريق موقع إلكتروني استخدام كل من التقييم النوعي والكمي بدلاً من استخدام أحدهما فقط.<br>
+          <span style="font-size:0.85rem;">(تلميح الكتاب: راجع ما تُظهره الأرقام وما تُظهره آراء المستخدمين).</span>
+        </div>
+
+        <div class="reveal-box open" id="revExamRubric">
+          <button type="button" class="reveal-trigger" onclick="toggleReveal('revExamRubric')">
+            <span>نموذج الإجابة المثالي وتوزيع الدرجات الست (6 درجات)</span>
+            <span class="mono" style="font-size:0.84rem; color:var(--accent-primary);">إخفاء / عرض</span>
+          </button>
+          <div class="reveal-body">
+            <ul style="padding-right: 1.2rem; display: flex; flex-direction: column; gap: 0.55rem;">
+              <li><strong>دور التقييم الكمي وحدوده (درجتان):</strong> يقيس التقييم الكمي (مثل <span class="mono">PV</span> ومعدل الارتداد و <span class="mono">CVR</span>) السلوك والنتائج بالأرقام فيكشف <em>ما يحدث</em> ومقداره، لكنه <strong>لا يفسر السبب وحده</strong>.</li>
+              <li><strong>دور التقييم النوعي وحدوده (درجتان):</strong> يساعد التقييم النوعي (مثل اختبار قابلية الاستخدام والمقابلات والتقييم الإرشادي) على فهم تجربة المستخدم و<em>أسباب</em> المشكلات، لكن الملاحظة النوعية <strong>لا تمثل بالضرورة جميع المستخدمين</strong> أو حجم المشكلة إحصائيًا.</li>
+              <li><strong>فائدة الجمع بينهما (درجتان):</strong> عند الجمع بينهما تشير الأرقام إلى مواضع الخلل وأولوياته، بينما تكشف الطرق النوعية السبب الحقيقي وراءه، مما يمكّن الفريق من اقتراح تحسينات دقيقة ثم التحقق من نجاحها بالأرقام.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: SOLVED EXAMPLE & INTERACTIVE EXERCISES -->
+    <section id="sec-practice" class="lesson-section">
+      <div class="section-header">
+        <div class="section-kicker">المحور الخامس · ص 84 – 86</div>
+        <h2 class="section-title">5. المثال المحلول والتمارين التفاعلية الشاملة</h2>
+        <p class="section-desc">
+          راجع المثال المحلول من الكتاب، ثم أكمل فقرة «املأ الفراغات» وأجب عن جميع أسئلة «تدرّب» و«تمارين» مع التصحيح الفوري والتعليل.
+        </p>
+      </div>
+
+      <!-- Solved Example Accordion (p. 84) -->
+      <div class="reveal-box" id="revSolvedExample" style="margin-bottom: 1.75rem;">
+        <button type="button" class="reveal-trigger" onclick="toggleReveal('revSolvedExample')">
+          <span>مثال محلول من الكتاب (ص 84): صح/خطأ (أ–د) ومطابقة المؤشرات (1–3)</span>
+          <span class="mono" style="font-size:0.84rem; color:var(--accent-primary);">عرض الحل والتعليل</span>
+        </button>
+        <div class="reveal-body">
+          <strong style="display:block; margin-bottom:0.5rem; color:var(--text-main);">(1) ضع علامة ○ (صح) أو × (خطأ) أمام كل عبارة:</strong>
+          <ul style="padding-right: 1.25rem; margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.45rem;">
+            <li><strong>أ.</strong> التقييم النوعي طريقة تستخدم بيانات عددية للتقييم كميًا. ← <strong style="color:var(--semantic-danger);">× خطأ</strong> (استخدام البيانات العددية هو التقييم الكمي، أما النوعي فيراقب الآراء والسلوك).</li>
+            <li><strong>ب.</strong> <span class="mono">PV</span> (مشاهدات الصفحة) مؤشر يوضح عدد مرات مشاهدة صفحة ما. ← <strong style="color:var(--semantic-nominal);">○ صح</strong> (تعريف صحيح لـ <span class="mono">PV</span>).</li>
+            <li><strong>جـ.</strong> معدل الارتداد مؤشر يوضح نسبة المستخدمين الذين حققوا إجراءً مستهدفًا. ← <strong style="color:var(--semantic-danger);">× خطأ</strong> (نسبة تحقيق الإجراء المستهدف هي <strong>معدل التحويل CVR</strong>، بينما يختلف تعريف معدل الارتداد حسب الأداة ومن أمثلته المبسطة نسبة الجلسات التي تنتهي بعد صفحة واحدة).</li>
+            <li><strong>د.</strong> التقييم الإرشادي طريقة يحدد فيها الخبراء مشكلات واجهة المستخدم استنادًا إلى قواعد عملية. ← <strong style="color:var(--semantic-nominal);">○ صح</strong> (تعريف صحيح للتقييم الإرشادي).</li>
+          </ul>
+          <strong style="display:block; margin-bottom:0.5rem; color:var(--text-main);">(2) مطابقة كل وصف بالمؤشر الأنسب:</strong>
+          <ul style="padding-right: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem;">
+            <li><strong>1.</strong> عدد مرات مشاهدة صفحة ما ← <strong>أ. <span class="mono">PV</span> (مشاهدات الصفحة)</strong>.</li>
+            <li><strong>2.</strong> نسبة المستخدمين الذين غادروا الموقع بعد مشاهدة الصفحة الأولى فقط ← <strong>ب. معدل الارتداد</strong> (مثال مبسط).</li>
+            <li><strong>3.</strong> نسبة المستخدمين الذين حققوا إجراءً مستهدفًا ← <strong>جـ. معدل التحويل (<span class="mono">CVR</span>)</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Exercise 2 (p. 86): Fill in the blanks -->
+      <div class="quiz-card" style="margin-bottom: 1.75rem;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.85rem;">
+          <h3 style="font-size:1.02rem; font-weight:800;">اختبر فهمك · املأ الفراغات (تمارين 2 ص 86)</h3>
+          <button type="button" class="btn btn-primary" style="font-size:0.82rem; padding:0.4rem 0.9rem;" onclick="checkFillBlanks()">تحقق من الإجابات</button>
+        </div>
+
+        <p style="font-size: 0.96rem; line-height: 2.25; color: var(--text-secondary);">
+          تشمل طرق تقييم الموقع تقييمًا
+          <select id="blank1" class="blank-select" aria-label="الفراغ الأول">
+            <option value="">( 1 ) اختر...</option>
+            <option value="نوعيًا">نوعيًا</option>
+            <option value="كميًا">كميًا</option>
+            <option value="بصريًا">بصريًا</option>
+          </select>
+          يساعد على فهم تجربة المستخدم من خلال الملاحظة والمقابلات، وتقييمًا
+          <select id="blank2" class="blank-select" aria-label="الفراغ الثاني">
+            <option value="">( 2 ) اختر...</option>
+            <option value="نوعيًا">نوعيًا</option>
+            <option value="كميًا">كميًا</option>
+            <option value="إرشاديًا">إرشاديًا</option>
+          </select>
+          يقيس السلوك والنتائج بالأرقام. ومن المقاييس الشائعة
+          <select id="blank3" class="blank-select" aria-label="الفراغ الثالث">
+            <option value="">( 3 ) اختر...</option>
+            <option value="PV">PV (مشاهدات الصفحة)</option>
+            <option value="معدل الارتداد">معدل الارتداد</option>
+            <option value="CVR">معدل التحويل (CVR)</option>
+          </select>
+          لإجمالي مرات مشاهدة الصفحة، و
+          <select id="blank4" class="blank-select" aria-label="الفراغ الرابع">
+            <option value="">( 4 ) اختر...</option>
+            <option value="PV">PV (مشاهدات الصفحة)</option>
+            <option value="معدل الارتداد">معدل الارتداد</option>
+            <option value="CVR">معدل التحويل (CVR)</option>
+          </select>
+          الذي يختلف تعريفه بحسب أداة التحليلات ويُستخدم لمتابعة التفاعل، و
+          <select id="blank5" class="blank-select" aria-label="الفراغ الخامس">
+            <option value="">( 5 ) اختر...</option>
+            <option value="PV">PV (مشاهدات الصفحة)</option>
+            <option value="معدل الارتداد">معدل الارتداد</option>
+            <option value="CVR">معدل التحويل (CVR)</option>
+          </select>
+          لنسبة المستخدمين أو الجلسات التي حققت هدفًا محددًا وفق طريقة الحساب.
+        </p>
+
+        <div id="blanksFeedback" class="quiz-feedback"></div>
+      </div>
+
+      <!-- Interactive Practice Quiz (Train 1, Train 2, Exercises 3) -->
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <h3 style="font-size:1.08rem; font-weight:800;">أسئلة «تدرّب» و«تمارين» التفاعلية (ص 84 – 86)</h3>
+        <span id="quizScoreTracker" class="tabular-nums" style="font-size:0.92rem; font-weight:800; color:var(--accent-primary);">النتيجة: 0 / 8</span>
+      </div>
+
+      <div id="quizContainer"></div>
+
+      <!-- Multi-select special question: Train 2 (1) p. 84 -->
+      <div class="quiz-card" id="multiQuizCard">
+        <strong style="font-size: 0.96rem; display: block;">9. (تدرّب 2-1 ص 84 — اختيار متعدد): اختر جميع المصطلحات التي تُعد جزءًا من طرق التقييم الكمي:</strong>
+        <p style="font-size:0.84rem; color:var(--text-muted); margin-top:0.25rem;">حدّد أكثر من خيار ثم اضغط «تحقق من الاختيارات».</p>
+        <div class="quiz-options" id="multiQuizOpts">
+          <button type="button" class="quiz-opt-btn" data-val="0" onclick="toggleMultiOpt(this)">أ. اختبار قابلية الاستخدام</button>
+          <button type="button" class="quiz-opt-btn" data-val="1" onclick="toggleMultiOpt(this)">ب. تحليلات الويب</button>
+          <button type="button" class="quiz-opt-btn" data-val="2" onclick="toggleMultiOpt(this)">جـ. المقابلات</button>
+          <button type="button" class="quiz-opt-btn" data-val="3" onclick="toggleMultiOpt(this)">د. اختبار A/B</button>
+        </div>
+        <div style="margin-top:0.85rem;">
+          <button type="button" class="btn btn-primary" onclick="checkMultiQuiz()">تحقق من الاختيارات</button>
+        </div>
+        <div id="multiQuizFb" class="quiz-feedback"></div>
+      </div>
+
+      <!-- Summary & Challenge Yourself (p. 86) -->
+      <div class="dual-grid" style="margin-top: 1.5rem; margin-bottom: 0;">
+        <div class="compare-panel" style="background: var(--accent-primary-soft); border-color: var(--accent-primary-border);">
+          <div class="panel-kicker" style="color: #0369A1;">الخلاصة (ص 86)</div>
+          <h3>تذكّر دائمًا</h3>
+          <p style="margin-bottom: 0; color: #0C4A6E;">
+            <strong>التقييم الكمي</strong> (<span class="mono">PV</span>، معدل الارتداد، <span class="mono">CVR</span>) يُظهر <strong>مقدار الاستخدام</strong>؛ و<strong>التقييم النوعي</strong> (اختبارات قابلية الاستخدام، المقابلات، التقييم الإرشادي) يُظهر <strong>السبب</strong>. اجمع بينهما لتقييم موقع ما بوضوح.
+          </p>
+        </div>
+
+        <div class="compare-panel" style="background: var(--bg-subtle);">
+          <div class="panel-kicker" style="color: var(--text-muted);">فكّر وتحدَّ نفسك (ص 86)</div>
+          <h3>تأمل وتحدٍّ تطبيقي</h3>
+          <p style="font-size: 0.88rem; margin-bottom: 0.65rem;">
+            <strong>تأمل:</strong> إذا كان بإمكانك رؤية مؤشر واحد فقط لموقع تستخدمه، فهل تختار <span class="mono">PV</span> أم معدل الارتداد أم <span class="mono">CVR</span> — ولماذا؟<br>
+            <strong>تحدٍّ:</strong> صفحة ما لديها معدل ارتداد مرتفع. صمّم اختبارًا نوعيًا قصيرًا يكشف السبب، وحدّد ما الذي ستغيّره أولًا.
+          </p>
+          <button type="button" class="btn btn-secondary" style="font-size:0.82rem;" onclick="toggleChallengeHint()">عرض فكرة مقترحة للحل</button>
+          <div id="challengeHintBox" style="display:none; margin-top:0.75rem; font-size:0.86rem; color:var(--text-secondary); background:var(--bg-surface); border:1px solid var(--border-hairline); border-radius:var(--radius-sm); padding:0.75rem;">
+            <strong>فكرة للنقاش:</strong> إذا كان للموقع هدف محدد (كالتسجيل أو الشراء) فإن <span class="mono">CVR</span> هو الأكثر ارتباطًا بنجاح الهدف؛ أما لصفحة ذات ارتداد مرتفع، فيمكن تنفيذ اختبار قابلية استخدام قصير مع 5 مستخدمين (مراقبتهم لمدة 3 دقائق أثناء محاولة العثور على المعلومة المطلوبة) لتحديد ما إذا كان السبب بطء التحميل أم غموض العنوان، ثم تعديل العنصر الأوضح أثرًا أولًا وإعادة القياس.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="lesson-footer">
+      <span>الدرس 4-3: طرق تقييم المواقع الإلكترونية · الوحدة الرابعة</span>
+      <a href="#top" style="color: var(--accent-primary); text-decoration: none; font-weight: 700;">العودة إلى الأعلى</a>
+    </footer>
+
+  </main>
+
+  <script>
+    // ─── Main Question & Reveal Helpers ────────────────────────────────────────
+    function toggleMainQuestionAnswer() {
+      const box = document.getElementById('mainQuestionAnswer');
+      const btn = document.getElementById('toggleMainAnswerBtn');
+      const isOpen = box.style.display === 'block';
+      box.style.display = isOpen ? 'none' : 'block';
+      btn.textContent = isOpen ? 'عرض إجابة السؤال الرئيسي' : 'إخفاء الإجابة';
+    }
+
+    function toggleReveal(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('open');
+    }
+
+    function toggleChallengeHint() {
+      const box = document.getElementById('challengeHintBox');
+      box.style.display = box.style.display === 'block' ? 'none' : 'block';
+    }
+
+    // ─── Section 1: Tabs, Classifier & A/B Simulator ───────────────────────────
+    function switchSec1Tab(tab) {
+      document.getElementById('sec1TabMatch').style.display = tab === 'match' ? 'block' : 'none';
+      document.getElementById('sec1TabAB').style.display = tab === 'ab' ? 'block' : 'none';
+      document.getElementById('tabBtnMatch').classList.toggle('active', tab === 'match');
+      document.getElementById('tabBtnAB').classList.toggle('active', tab === 'ab');
+    }
+
+    const classifierItems = [
+      {
+        prompt: '1. «كم مرة شُوهدت صفحة التسجيل خلال الأسبوع الماضي؟»',
+        correct: 'quant',
+        exp: 'سؤال يسأل عن «كم» بالأرقام، لذا يناسبه التقييم الكمي (مؤشر PV في تحليلات الويب).'
+      },
+      {
+        prompt: '2. «لماذا يتوقف الطلاب عند الخطوة الثانية من النموذج ولا يكملونه؟»',
+        correct: 'qual',
+        exp: 'سؤال يبحث عن «السبب» وتجربة المستخدم، لذا يناسبه التقييم النوعي (اختبار قابلية الاستخدام أو المقابلات).'
+      },
+      {
+        prompt: '3. مقارنة تصميمين مختلفين لصفحة المنتج لمعرفة أيهما يحقق مبيعات أعلى (اختبار A/B).',
+        correct: 'quant',
+        exp: 'اختبار A/B يعتمد على قياس النتائج بالأرقام للمقارنة بين خيارين، فهو من طرق التقييم الكمي.'
+      },
+      {
+        prompt: '4. الاستماع إلى آراء المستخدمين المباشرة حول ما يزعجهم أثناء التصفح.',
+        correct: 'qual',
+        exp: 'المقابلات تجمع أدلة وصفية وآراء مباشرة لفهم الاحتياجات والاستياء، وهي تقييم نوعي.'
+      },
+      {
+        prompt: '5. مراجعة خبراء لواجهة الموقع استنادًا إلى قواعد الاتساق ومنع الأخطاء.',
+        correct: 'qual',
+        exp: 'التقييم الإرشادي شكل من أشكال التقييم النوعي يساعد في كشف أسباب مشكلات قابلية الاستخدام.'
+      }
+    ];
+
+    const solvedClassifier = new Set();
+
+    function renderClassifier() {
+      const wrap = document.getElementById('classifierContainer');
+      wrap.innerHTML = classifierItems.map((item, idx) => `
+        <div class="classifier-row">
+          <div class="classifier-prompt">${item.prompt}</div>
+          <div class="classifier-actions">
+            <button type="button" class="choice-btn" id="cl-${idx}-qual" onclick="answerClassifier(${idx}, 'qual')">نوعي (لماذا؟)</button>
+            <button type="button" class="choice-btn" id="cl-${idx}-quant" onclick="answerClassifier(${idx}, 'quant')">كمي (كم؟)</button>
+          </div>
+          <div class="row-feedback" id="cl-fb-${idx}"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerClassifier(idx, pick) {
+      const item = classifierItems[idx];
+      const btnQual = document.getElementById(`cl-${idx}-qual`);
+      const btnQuant = document.getElementById(`cl-${idx}-quant`);
+      const fb = document.getElementById(`cl-fb-${idx}`);
+
+      btnQual.classList.remove('correct', 'wrong');
+      btnQuant.classList.remove('correct', 'wrong');
+
+      const clickedBtn = pick === 'qual' ? btnQual : btnQuant;
+      fb.style.display = 'block';
+
+      if (pick === item.correct) {
+        clickedBtn.classList.add('correct');
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.textContent = '✓ إجابة صحيحة — ' + item.exp;
+        solvedClassifier.add(idx);
+      } else {
+        clickedBtn.classList.add('wrong');
+        fb.style.background = 'var(--semantic-danger-soft)';
+        fb.style.color = '#991B1B';
+        fb.textContent = '✗ حاول مرة أخرى — تلميح: هل نبحث هنا عن رقم ومقياس عددي («كم؟») أم عن فهم السبب والتجربة («لماذا؟»)?';
+      }
+
+      document.getElementById('classifierScore').textContent = `تم تصنيف: ${solvedClassifier.size} / ${classifierItems.length}`;
+    }
+
+    // Mini A/B Test Simulator
+    let abState = { visA: 0, convA: 0, visB: 0, convB: 0 };
+
+    function runABSimulation(totalNew) {
+      const half = Math.floor(totalNew / 2);
+      for (let i = 0; i < half; i++) {
+        abState.visA++;
+        if (Math.random() < 0.045) abState.convA++;
+        abState.visB++;
+        if (Math.random() < 0.095) abState.convB++;
+      }
+      renderABState();
+    }
+
+    function resetABSimulation() {
+      abState = { visA: 0, convA: 0, visB: 0, convB: 0 };
+      renderABState();
+    }
+
+    function renderABState() {
+      const rateA = abState.visA > 0 ? ((abState.convA / abState.visA) * 100).toFixed(1) : '0.0';
+      const rateB = abState.visB > 0 ? ((abState.convB / abState.visB) * 100).toFixed(1) : '0.0';
+      document.getElementById('abVisA').textContent = abState.visA.toLocaleString('en-US');
+      document.getElementById('abConvA').textContent = abState.convA.toLocaleString('en-US');
+      document.getElementById('abRateA').textContent = rateA + '%';
+      document.getElementById('abVisB').textContent = abState.visB.toLocaleString('en-US');
+      document.getElementById('abConvB').textContent = abState.convB.toLocaleString('en-US');
+      document.getElementById('abRateB').textContent = rateB + '%';
+      document.getElementById('abTotalSessions').textContent = `إجمالي الجلسات: ${(abState.visA + abState.visB).toLocaleString('en-US')}`;
+
+      const note = document.getElementById('abResultNote');
+      if (abState.visA === 0) {
+        note.className = 'note-box';
+        note.innerHTML = 'اضغط على <strong>«محاكاة 200 زائر»</strong> لتوزيع الزوار عشوائيًا بين النسختين ومراقبة أيهما يحقق نتائج أفضل كميًا.';
+      } else {
+        const diff = (Number(rateB) - Number(rateA)).toFixed(1);
+        note.className = 'note-box nominal';
+        note.innerHTML = `<strong>نتيجة التقييم الكمي:</strong> تتفوق <strong>النسخة B</strong> بفارق <span class="mono">+${diff}%</span> في معدل التحويل. هذا يثبت بالأرقام أن تحسين وضوح الزر وتباينه زاد التسجيلات.`;
+      }
+    }
+
+    // ─── Section 2: Live Web Analytics Sandbox ─────────────────────────────────
+    function applyAnalyticsPreset(mode) {
+      const slV = document.getElementById('slVisitors');
+      const slR = document.getElementById('slRepeats');
+      const slB = document.getElementById('slBounce');
+      const slC = document.getElementById('slConv');
+
+      if (mode === 'gap') {
+        slV.value = 600; slR.value = 4.5; slB.value = 45; slC.value = 10;
+      } else if (mode === 'bounce') {
+        slV.value = 500; slR.value = 1.5; slB.value = 80; slC.value = 15;
+      } else {
+        slV.value = 600; slR.value = 2.5; slB.value = 25; slC.value = 75;
+      }
+      updateAnalyticsSim();
+    }
+
+    function updateAnalyticsSim() {
+      const visitors = Number(document.getElementById('slVisitors').value);
+      const repeats = Number(document.getElementById('slRepeats').value);
+      const bouncePct = Number(document.getElementById('slBounce').value);
+      const slConv = document.getElementById('slConv');
+      const maxConv = Math.min(200, Math.round(visitors * (1 - bouncePct / 100)));
+      slConv.max = Math.max(20, maxConv);
+      if (Number(slConv.value) > Number(slConv.max)) slConv.value = slConv.max;
+      const conversions = Number(slConv.value);
+
+      const pv = Math.round(visitors * repeats);
+      const engaged = Math.max(0, Math.round(visitors * (1 - bouncePct / 100)));
+      const cvr = visitors > 0 ? (conversions / visitors) * 100 : 0;
+
+      // Update slider value readouts
+      document.getElementById('valVisitors').textContent = `${visitors} زائر`;
+      document.getElementById('valRepeats').textContent = `${repeats.toFixed(1)} مرة`;
+      document.getElementById('valBounce').textContent = `${bouncePct}%`;
+      document.getElementById('valConv').textContent = `${conversions} مستخدمًا`;
+
+      // Update KPI cards
+      document.getElementById('kpiPV').textContent = pv.toLocaleString('en-US');
+      document.getElementById('kpiPVNote').textContent = repeats > 1
+        ? `● ${visitors} زائر فقط (PV ≠ أشخاص فريدون)`
+        : '● مشاهدة واحدة لكل زائر';
+
+      document.getElementById('kpiBounce').textContent = `${bouncePct.toFixed(1)}%`;
+      const bNote = document.getElementById('kpiBounceNote');
+      if (bouncePct >= 65) {
+        bNote.className = 'kpi-state state-danger';
+        bNote.textContent = '▲ مرتفع — مؤشر ضعف تفاعل (لا يفسر السبب وحده)';
+      } else if (bouncePct >= 40) {
+        bNote.className = 'kpi-state state-warn';
+        bNote.textContent = '▲ متوسط — راجع تعريف الأداة المستخدمة';
+      } else {
+        bNote.className = 'kpi-state state-nominal';
+        bNote.textContent = '● منخفض — تفاعل جيد مع الصفحة';
+      }
+
+      document.getElementById('kpiCVR').textContent = `${cvr.toFixed(1)}%`;
+      const cNote = document.getElementById('kpiCVRNote');
+      if (cvr < 3) {
+        cNote.className = 'kpi-state state-danger';
+        cNote.textContent = '▲ منخفض — فجوة في إتمام الهدف';
+      } else if (cvr < 8) {
+        cNote.className = 'kpi-state state-warn';
+        cNote.textContent = '▲ متوسط — يمكن تحسينه باختبار A/B';
+      } else {
+        cNote.className = 'kpi-state state-nominal';
+        cNote.textContent = '● قوي — يحقق الهدف المستهدف بوضوح';
+      }
+
+      // Render SVG horizontal bars
+      const maxVal = Math.max(pv, visitors, 100);
+      const bars = [
+        { label: 'إجمالي المشاهدات (PV)', val: pv, color: '#0284C7' },
+        { label: 'الزوار الفريدون (الجلسات)', val: visitors, color: '#475569' },
+        { label: 'الجلسات المتفاعلة (غير مرتدة)', val: engaged, color: '#7C3AED' },
+        { label: 'المتحولون (حققوا الهدف)', val: conversions, color: '#059669' }
+      ];
+
+      const svg = document.getElementById('analyticsSvg');
+      svg.innerHTML = bars.map((b, i) => {
+        const y = 14 + i * 42;
+        const barW = Math.max(6, Math.round((b.val / maxVal) * 330));
+        return `
+          <text x="590" y="${y + 18}" text-anchor="end" font-family="Tajawal, sans-serif" font-size="13" font-weight="700" fill="#334155">${b.label}</text>
+          <rect x="65" y="${y + 4}" width="330" height="20" rx="5" fill="#F1F5F9" />
+          <rect x="${65 + (330 - barW)}" y="${y + 4}" width="${barW}" height="20" rx="5" fill="${b.color}" />
+          <text x="55" y="${y + 19}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="600" fill="#0F172A">${b.val}</text>
+        `;
+      }).join('');
+
+      // Diagnostic text
+      const diag = document.getElementById('analyticsDiagnosis');
+      if (pv >= 1800 && cvr < 3) {
+        diag.className = 'note-box highlight';
+        diag.innerHTML = `<strong>تشخيص الفجوة في البيانات:</strong> إجمالي المشاهدات (<span class="mono">${pv} PV</span>) مرتفع بينما معدل التحويل (<span class="mono">${cvr.toFixed(1)}% CVR</span>) منخفض! هذا يشير إلى أن الزوار يصلون ويتنقلون لكنهم <strong>لا يكملون الإجراء المستهدف</strong>. الأرقام تشير فقط إلى أين تنظر؛ الخطوة التالية هي <strong>اختبار قابلية استخدام قصير أو مقابلة</strong> لمعرفة السبب.`;
+      } else if (bouncePct >= 65) {
+        diag.className = 'note-box highlight';
+        diag.innerHTML = `<strong>تشخيص ارتفاع الارتداد:</strong> يغادر <span class="mono">${bouncePct}%</span> من الزوار بعد صفحة واحدة. تذكّر أن معدل الارتداد <strong>لا يفسر السبب وحده</strong> (قد يكون بسبب صعوبة التصفح أو بطء التحميل أو أن المستخدم وجد رقمه الهاتفي وغادر!). استخدم تقييمًا نوعيًا للتحقق.`;
+      } else {
+        diag.className = 'note-box nominal';
+        diag.innerHTML = `<strong>قراءة تحليلية:</strong> من بين <span class="mono">${visitors}</span> جلسة فريدة أنتجت <span class="mono">${pv}</span> مشاهدة صفحة (<span class="mono">PV</span>)، حقق <span class="mono">${conversions}</span> مستخدمًا الهدف بنسبة <span class="mono">CVR = ${cvr.toFixed(1)}%</span>. دائمًا حدّد المقام وطريقة الحساب عند عرض أي مؤشر.`;
+      }
+    }
+
+    // ─── Section 3: Heuristic Inspector Lab ────────────────────────────────────
+    const heuristicData = {
+      consistency: {
+        title: 'تشخيص منطقة الفحص 1 · شريط التنقل والأزرار',
+        desc: 'في صفحة السلة كان الزر أزرق ومسمّى «متابعة» على اليمين، لكنه تحول هنا إلى «تنفيذ الآن» باللون الرمادي وبجانبه زر «رجوع» بالأحمر. أي قاعدة إرشادية تم انتهاكها؟',
+        fixExplanation: 'أحسنت! تم انتهاك قاعدة «الاتساق». بعد الإصلاح، تم توحيد اسم الزر ولونه وموقعه ليتطابق مع باقي صفحات الموقع.',
+        fixedHtml: `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem;">
+            <span style="font-size:0.86rem; color:#065F46; font-weight:700;">✓ تم توحيد التسمية واللون والموقع عبر جميع الصفحات:</span>
+            <div style="display:flex; gap:0.5rem;">
+              <span style="padding:0.35rem 0.8rem; background:var(--accent-primary); color:#FFF; border-radius:6px; font-size:0.82rem; font-weight:700;">متابعة</span>
+              <span style="padding:0.35rem 0.8rem; background:#FFF; color:#334155; border:1px solid var(--border-strong); border-radius:6px; font-size:0.82rem; font-weight:700;">رجوع</span>
+            </div>
+          </div>`
+      },
+      prevention: {
+        title: 'تشخيص منطقة الفحص 2 · أزرار التأكيد والإلغاء',
+        desc: 'زر «حذف السلة فورًا» له نفس لون وحجم زر «إتمام الطلب» وملاصق له بدون أي نافذة تأكيد، مما يسهل ضغطه بالخطأ وفقدان الطلب. أي قاعدة إرشادية تم انتهاكها؟',
+        fixExplanation: 'أحسنت! تم انتهاك قاعدة «منع الأخطاء». بعد الإصلاح، فُصل زر الإجراء الخطير بتصميم ثانوي مختلف وأُضيفت خطوة تأكيد قبل الحذف.',
+        fixedHtml: `
+          <p style="font-size:0.86rem; color:#065F46; font-weight:700; margin-bottom:0.5rem;">✓ تم فصل الإجراء الخطير وإضافة نافذة تأكيد لمنع الأخطاء غير المقصودة:</p>
+          <div class="mock-form-row" style="justify-content:space-between;">
+            <span style="padding:0.45rem 0.9rem; background:var(--semantic-nominal); color:#FFF; border-radius:6px; font-size:0.84rem; font-weight:700;">✓ إتمام الطلب</span>
+            <span style="padding:0.4rem 0.75rem; background:#FFF; color:#DC2626; border:1px solid #FECACA; border-radius:6px; font-size:0.8rem; font-weight:700;">إفراغ السلة (يتطلب تأكيدًا)</span>
+          </div>`
+      },
+      status: {
+        title: 'تشخيص منطقة الفحص 3 · نموذج الإرسال ومعالجة الطلب',
+        desc: 'بعد إدخال بريد إلكتروني ناقص والضغط على إرسال، لم تظهر أي رسالة خطأ واضحة ولا مؤشر معالجة يخبر المستخدم بما يحدث. أي قاعدة إرشادية تم انتهاكها؟',
+        fixExplanation: 'أحسنت! تم انتهاك قاعدة «وضوح حالة النظام». بعد الإصلاح، يظهر للمستخدم سبب خطأ الإدخال بوضوح ومؤشر حالة المعالجة فور الإرسال.',
+        fixedHtml: `
+          <p style="font-size:0.86rem; color:#065F46; font-weight:700; margin-bottom:0.5rem;">✓ تم توضيح حالة الإدخال والمعالجة للمستخدم برسالة صريحة:</p>
+          <div class="mock-form-row">
+            <input type="text" class="mock-input" value="ahmed@example.com" readonly aria-label="بريد إلكتروني صحيح" style="border-color:#059669;" />
+            <span style="padding:0.45rem 0.9rem; background:var(--accent-primary); color:#FFF; border-radius:6px; font-size:0.82rem; font-weight:700;">جارٍ حفظ الطلب (75%)...</span>
+          </div>`
+      }
+    };
+
+    const originalZoneHtml = {
+      consistency: document.getElementById('content-consistency').innerHTML,
+      prevention: document.getElementById('content-prevention').innerHTML,
+      status: document.getElementById('content-status').innerHTML
+    };
+
+    let activeDefect = 'consistency';
+    const fixedDefects = new Set();
+
+    function selectDefect(key) {
+      activeDefect = key;
+      ['consistency', 'prevention', 'status'].forEach(k => {
+        document.getElementById('zone-' + k).classList.toggle('selected', k === key);
+      });
+      const info = heuristicData[key];
+      document.getElementById('inspectorTitle').textContent = info.title;
+      document.getElementById('inspectorDesc').textContent = fixedDefects.has(key)
+        ? 'تم تشخيص هذه المنطقة وإصلاحها بنجاح. اختر منطقة فحص أخرى من الواجهة.'
+        : info.desc;
+      document.getElementById('inspectorFeedback').style.display = 'none';
+    }
+
+    function checkHeuristicDiagnosis(choice) {
+      const fb = document.getElementById('inspectorFeedback');
+      fb.style.display = 'block';
+      if (choice === activeDefect) {
+        fixedDefects.add(activeDefect);
+        fb.className = 'note-box nominal';
+        fb.innerHTML = '<strong>تشخيص صحيح!</strong> ' + heuristicData[activeDefect].fixExplanation;
+
+        const zone = document.getElementById('zone-' + activeDefect);
+        zone.classList.add('fixed');
+        document.getElementById('badge-' + activeDefect).style.color = 'var(--semantic-nominal)';
+        document.getElementById('badge-' + activeDefect).textContent = '✓ تم الفحص والإصلاح';
+        document.getElementById('content-' + activeDefect).innerHTML = heuristicData[activeDefect].fixedHtml;
+        document.getElementById('heuristicProgress').textContent = `تم إصلاح: ${fixedDefects.size} / 3 مشكلات`;
+      } else {
+        fb.className = 'note-box highlight';
+        fb.innerHTML = '<strong>ليست هذه القاعدة الدقيقة لهذه المنطقة.</strong> راجع وصف المشكلة في منطقة الفحص المحددة وحاول مجددًا.';
+      }
+    }
+
+    function resetHeuristicsLab() {
+      fixedDefects.clear();
+      ['consistency', 'prevention', 'status'].forEach((k, idx) => {
+        const zone = document.getElementById('zone-' + k);
+        zone.classList.remove('fixed');
+        document.getElementById('badge-' + k).style.color = 'var(--semantic-danger)';
+        document.getElementById('badge-' + k).textContent = `▲ منطقة الفحص ${idx + 1} · اضغط للتشخيص`;
+        document.getElementById('content-' + k).innerHTML = originalZoneHtml[k];
+      });
+      document.getElementById('heuristicProgress').textContent = 'تم إصلاح: 0 / 3 مشكلات';
+      selectDefect('consistency');
+    }
+
+    // ─── Section 4: Think Like an Engineer & Apply ─────────────────────────────
+    function switchEngTab(tab) {
+      document.getElementById('engPanelBookstore').style.display = tab === 'bookstore' ? 'block' : 'none';
+      document.getElementById('engPanelSchool').style.display = tab === 'school' ? 'block' : 'none';
+      document.getElementById('engPanelExam').style.display = tab === 'exam' ? 'block' : 'none';
+      document.getElementById('engTabBookstore').classList.toggle('active', tab === 'bookstore');
+      document.getElementById('engTabSchool').classList.toggle('active', tab === 'school');
+      document.getElementById('engTabExam').classList.toggle('active', tab === 'exam');
+    }
+
+    const bookstoreRows = [
+      { name: 'الزميل 1', pages: 6, note: 'لم أجد تكلفة الشحن إلا في آخر خطوة' },
+      { name: 'الزميل 2', pages: 4, note: 'زر الشراء غير واضح على شاشة الهاتف' },
+      { name: 'الزميل 3', pages: 5, note: 'الطلب يتطلب إنشاء حساب إجباري طويل' },
+      { name: 'الزميل 4', pages: 7, note: 'نتائج البحث لا توضح هل الكتاب متوفر أم لا' },
+      { name: 'الزميل 5', pages: 3, note: 'تضارب في أسماء الأزرار بين الصفحات' }
+    ];
+
+    function renderBookstoreTable() {
+      const tbody = document.getElementById('bookstoreTableBody');
+      tbody.innerHTML = bookstoreRows.map((r, i) => `
+        <tr>
+          <td style="white-space:nowrap; font-weight:700;">${r.name}</td>
+          <td style="width:170px;">
+            <input type="number" min="1" max="50" class="eng-input tabular-nums" value="${r.pages}" oninput="updateBookstoreRow(${i}, 'pages', this.value)" aria-label="عدد الصفحات للزميل ${i + 1}" />
+          </td>
+          <td>
+            <input type="text" class="eng-input" value="${r.note}" oninput="updateBookstoreRow(${i}, 'note', this.value)" aria-label="الملاحظة النوعية للزميل ${i + 1}" />
+          </td>
+        </tr>
+      `).join('');
+      updateBookstoreSummary();
+    }
+
+    function updateBookstoreRow(idx, field, val) {
+      bookstoreRows[idx][field] = field === 'pages' ? Math.max(0, Number(val) || 0) : val;
+      updateBookstoreSummary();
+    }
+
+    function loadBookstoreSample() {
+      const defaults = [6, 4, 5, 7, 3];
+      const notes = [
+        'لم أجد تكلفة الشحن إلا في آخر خطوة',
+        'زر الشراء غير واضح على شاشة الهاتف',
+        'الطلب يتطلب إنشاء حساب إجباري طويل',
+        'نتائج البحث لا توضح هل الكتاب متوفر أم لا',
+        'تضارب في أسماء الأزرار بين الصفحات'
+      ];
+      bookstoreRows.forEach((r, i) => { r.pages = defaults[i]; r.note = notes[i]; });
+      renderBookstoreTable();
+    }
+
+    function updateBookstoreSummary() {
+      const totalPages = bookstoreRows.reduce((acc, r) => acc + (Number(r.pages) || 0), 0);
+      const avgPages = (totalPages / bookstoreRows.length).toFixed(1);
+      const notesCount = bookstoreRows.filter(r => String(r.note || '').trim().length > 0).length;
+      document.getElementById('bookstoreSummaryBar').innerHTML = `
+        <strong>ملخص البيانات المجمّعة:</strong> إجمالي الصفحات المشاهَدة (كمي) = <span class="mono">${totalPages}</span> صفحة (بمتوسط <span class="mono">${avgPages}</span> صفحات لكل زميل)، مقابل <span class="mono">${notesCount}</span> ملاحظات نوعية تفسر أسباب الارتباك.
+      `;
+    }
+
+    function selectSignalInsight(type) {
+      const out = document.getElementById('signalInsightOut');
+      out.style.display = 'block';
+      if (type === 'mobile') {
+        out.innerHTML = '<strong>تحليل هندسي سليم:</strong> يظهر مستخدم الهاتف في إجمالي <span class="mono">PV</span> كمشاهدات طبيعية، لكن صعوبة الضغط على زر الطلب الصغير لا يكشفها إلا <strong>اختبار قابلية الاستخدام</strong> على الهاتف ومراقبة سلوكه الفعلي.';
+      } else {
+        out.innerHTML = '<strong>تحليل هندسي سليم:</strong> يتصفح الزائر لأول مرة عدة كتب (يرتفع <span class="mono">PV</span>) ثم يغادر عند فرض التسجيل الإجباري (ينخفض <span class="mono">CVR</span>). تكشف <strong>المقابلات أو اختبار قابلية الاستخدام</strong> هذا السبب مباشرة.';
+      }
+    }
+
+    function decideBookstore(choice) {
+      const out = document.getElementById('bookstoreDecisionOut');
+      const btnOwner = document.getElementById('decBtnOwner');
+      const btnBoth = document.getElementById('decBtnBoth');
+      btnOwner.classList.remove('correct', 'wrong');
+      btnBoth.classList.remove('correct', 'wrong');
+      out.style.display = 'block';
+
+      if (choice === 'both') {
+        btnBoth.classList.add('correct');
+        btnBoth.textContent = '☑ استخدام الطرق الكمية والنوعية معًا';
+        btnOwner.textContent = '☐ الاعتماد على رأي صاحب المتجر فقط';
+        out.className = 'note-box nominal';
+        out.innerHTML = '<strong>قرار مبني على الأدلة ✓:</strong> الأرقام (ارتفاع <span class="mono">PV</span> وانخفاض <span class="mono">CVR</span>) تحدد موضع الفجوة بدقة، بينما تكشف الطرق النوعية (الملاحظة والمقابلات) سبب إحجام العملاء عن الشراء، ثم يُقاس أثر التحسين بالأرقام مجددًا.';
+      } else {
+        btnOwner.classList.add('wrong');
+        btnOwner.textContent = '☑ الاعتماد على رأي صاحب المتجر فقط';
+        btnBoth.textContent = '☐ استخدام الطرق الكمية والنوعية معًا';
+        out.className = 'note-box highlight';
+        out.innerHTML = '<strong>انتبه:</strong> قد يبدو الموقع منطقيًا لصاحبه لكنه يربك العملاء! يجب الاستناد إلى <strong>الأدلة الكمية والنوعية معًا</strong> بدلًا من الافتراضات الشخصية.';
+      }
+    }
+
+    // Apply What You Learned: School Website Plan Builder
+    function buildSchoolPlan() {
+      const m = document.getElementById('schoolMetric').value;
+      const q = document.getElementById('schoolQual').value;
+      const f = document.getElementById('schoolFix').value;
+
+      const metricMap = {
+        bounce: 'معدل الارتداد (Bounce Rate) المرتفع في الصفحة الرئيسية',
+        cvr: 'انخفاض معدل التحويل (CVR) لتحميل الجداول والنتائج',
+        time: 'قصر الوقت المستغرق في صفحات الإعلانات المدرسية'
+      };
+      const qualMap = {
+        usability: 'اختبار قابلية الاستخدام بمراقبة أولياء الأمور والطلاب أثناء البحث عن الجداول',
+        interviews: 'مقابلات قصيرة مع أولياء الأمور والطلاب لمعرفة أسباب مغادرتهم السريعة',
+        heuristic: 'التقييم الإرشادي لواجهة الموقع وفق قواعد الاتساق ومنع الأخطاء ووضوح حالة النظام'
+      };
+      const fixMap = {
+        nav: 'تبسيط القائمة الرئيسية وإبراز روابط «الجداول والنتائج»، ثم اختبار النسخة الجديدة عبر اختبار A/B',
+        mobile: 'تحسين تخطيط الجداول على شاشات الهاتف المحمول وإعادة قياس معدل الارتداد بعدها',
+        search: 'إضافة شريط بحث واضح في أعلى الصفحة ومقارنة معدل التحويل (CVR) قبل التعديل وبعده'
+      };
+
+      document.getElementById('schoolPlanResult').innerHTML = `
+        <strong>خطة التقييم والتحسين المقترحة لموقع المدرسة:</strong><br>
+        1) <strong>المقياس الكمي:</strong> متابعة ${metricMap[m]} لتحديد حجم ضعف التفاعل.<br>
+        2) <strong>الطريقة النوعية:</strong> تنفيذ ${qualMap[q]} لاكتشاف السبب الحقيقي وراء المشكلة.<br>
+        3) <strong>الحل المقترح للاختبار:</strong> ${fixMap[f]} للتأكد بالأرقام من تحسّن تجربة المستخدم.
+      `;
+    }
+
+    // ─── Section 5: Fill in the Blanks & Interactive Quiz ──────────────────────
+    function checkFillBlanks() {
+      const expected = {
+        blank1: 'نوعيًا',
+        blank2: 'كميًا',
+        blank3: 'PV',
+        blank4: 'معدل الارتداد',
+        blank5: 'CVR'
+      };
+      let score = 0;
+      Object.keys(expected).forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('correct', 'wrong');
+        if (el.value === expected[id]) {
+          el.classList.add('correct');
+          score++;
+        } else {
+          el.classList.add('wrong');
+        }
+      });
+
+      const fb = document.getElementById('blanksFeedback');
+      fb.style.display = 'block';
+      if (score === 5) {
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.textContent = '✓ ممتاز! جميع الفراغات الخمسة صحيحة (1: نوعيًا · 2: كميًا · 3: PV · 4: معدل الارتداد · 5: CVR).';
+      } else {
+        fb.style.background = 'var(--semantic-warning-soft)';
+        fb.style.color = '#92400E';
+        fb.textContent = `أجبت إجابة صحيحة على ${score} من 5 فراغات. راجع الفراغات المحددة بالأحمر وحاول مجددًا.`;
+      }
+    }
+
+    const quizQuestions = [
+      {
+        q: '1. (تدرّب 1-1 ص 84): ما المصطلح الخاص بالطريقة التي تُقيّم نوعيًا من خلال مراقبة آراء المستخدمين وسلوكهم؟',
+        options: ['أ. التقييم الكمي', 'ب. التقييم النوعي', 'جـ. اختبار A/B', 'د. معدل التحويل'],
+        ans: 1,
+        exp: 'التقييم النوعي يفهم تجربة المستخدم وأسباب السلوك عبر الملاحظة والمقابلات والأدلة الوصفية.'
+      },
+      {
+        q: '2. (تدرّب 1-2 ص 84): ما المصطلح الخاص بالطريقة التي تُقيّم كميًا باستخدام بيانات عددية؟',
+        options: ['أ. التقييم الكمي', 'ب. التقييم الإرشادي', 'جـ. المقابلات', 'د. اختبار قابلية الاستخدام'],
+        ans: 0,
+        exp: 'التقييم الكمي يعتمد على البيانات العددية والمقاييس المحددة لقياس السلوك والنتائج بالأرقام.'
+      },
+      {
+        q: '3. (تدرّب 1-3 ص 84): ما الاختصار المكوّن من حرفين للمؤشر الذي يُظهر عدد مرات مشاهدة صفحة ما؟',
+        options: ['أ. UI', 'ب. CVR', 'جـ. PV', 'د. UCD'],
+        ans: 2,
+        exp: 'PV (Page Views) يعني إجمالي مرات مشاهدة الصفحة، وقد يشمل مشاهدات متكررة ولا يساوي عدد الأشخاص الفريدين.'
+      },
+      {
+        q: '4. (تدرّب 1-4 ص 84): ما المصطلح الخاص بالطريقة التي يحدد فيها الخبراء مشكلات واجهة المستخدم استنادًا إلى قواعد عملية؟',
+        options: ['أ. تحليلات الويب', 'ب. اختبار A/B', 'جـ. التقييم الإرشادي', 'د. معدل الارتداد'],
+        ans: 2,
+        exp: 'التقييم الإرشادي (Heuristic Evaluation) هو مراجعة يجريها خبراء لواجهة المستخدم وفق قواعد عملية كالاتساق ومنع الأخطاء ووضوح حالة النظام.'
+      },
+      {
+        q: '5. (تدرّب 2-2 ص 84–85): اختر الخيار الذي يصف معدل التحويل (CVR) بأفضل شكل:',
+        options: [
+          'أ. نسبة مرات مشاهدة صفحة ما.',
+          'ب. نسبة المستخدمين الذين غادروا الموقع بعد مشاهدة الصفحة الأولى فقط.',
+          'جـ. نسبة المستخدمين الذين حققوا إجراءً مستهدفًا (شراء منتج، تسجيل عضوية، إلخ).',
+          'د. نسبة الصفحات المشاهدة إلى إجمالي عدد صفحات الموقع.'
+        ],
+        ans: 2,
+        exp: 'معدل التحويل (CVR) يقيس نسبة المستخدمين أو الجلسات التي حققت إجراءً مستهدفًا محددًا، مع تحديد المقام وطريقة الحساب.'
+      },
+      {
+        q: '6. (تمارين 3-1 ص 86): «جعل المستخدمين يستكشفون الموقع الإلكتروني فعليًا ومراقبة قابلية استخدامه» يندرج تحت:',
+        options: ['أ. التقييم النوعي', 'ب. التقييم الكمي'],
+        ans: 0,
+        exp: 'مراقبة المستخدمين أثناء استخدام الموقع الفعلي (اختبار قابلية الاستخدام) تندرج تحت التقييم النوعي لفهم أسباب الصعوبات.'
+      },
+      {
+        q: '7. (تمارين 3-1 ص 86): «إحصاء عدد مرات الوصول ومشاهدات الصفحة للموقع الإلكتروني» يندرج تحت:',
+        options: ['أ. التقييم النوعي', 'ب. التقييم الكمي'],
+        ans: 1,
+        exp: 'إحصاء عدد مرات الوصول والمشاهدات يعتمد على البيانات العددية، فهو تقييم كمي (تحليلات الويب).'
+      },
+      {
+        q: '8. (تمارين 3-2 ص 86): اختر الخيار الذي يصف التقييم الإرشادي بأفضل شكل:',
+        options: [
+          'أ. طريقة يستكشف فيها المستخدمون الموقع وتُراقَب قابلية الاستخدام.',
+          'ب. طريقة يتم فيها إحصاء بيانات عددية وتحليل استخدام الموقع.',
+          'جـ. طريقة يحدد فيها الخبراء مشكلات واجهة المستخدم استنادًا إلى قواعد عملية.',
+          'د. طريقة يتم فيها إعداد نمطين ومقارنتهما بالبيانات لمعرفة أيهما أكثر فعالية.'
+        ],
+        ans: 2,
+        exp: 'التقييم الإرشادي هو فحص الخبراء لواجهة المستخدم استنادًا إلى قواعد إرشادية عملية (بينما أ اختبار قابلية استخدام، ب تحليلات ويب، د اختبار A/B).'
+      }
+    ];
+
+    const solvedQuizSet = new Set();
+
+    function renderQuiz() {
+      const container = document.getElementById('quizContainer');
+      container.innerHTML = quizQuestions.map((item, qIdx) => `
+        <div class="quiz-card">
+          <strong style="font-size:0.96rem; display:block;">${item.q}</strong>
+          <div class="quiz-options" id="q-opts-${qIdx}">
+            ${item.options.map((opt, oIdx) => `
+              <button type="button" class="quiz-opt-btn" onclick="answerQuiz(${qIdx}, ${oIdx}, this)">${opt}</button>
+            `).join('')}
+          </div>
+          <div id="q-fb-${qIdx}" class="quiz-feedback"></div>
+        </div>
+      `).join('');
+    }
+
+    function answerQuiz(qIdx, oIdx, btnEl) {
+      const item = quizQuestions[qIdx];
+      const optsWrap = document.getElementById('q-opts-' + qIdx);
+      const fb = document.getElementById('q-fb-' + qIdx);
+      optsWrap.querySelectorAll('.quiz-opt-btn').forEach(b => b.classList.remove('correct', 'wrong'));
+      fb.style.display = 'block';
+
+      if (oIdx === item.ans) {
+        btnEl.classList.add('correct');
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.textContent = '✓ إجابة صحيحة! ' + item.exp;
+        solvedQuizSet.add(qIdx);
+      } else {
+        btnEl.classList.add('wrong');
+        fb.style.background = 'var(--semantic-danger-soft)';
+        fb.style.color = '#991B1B';
+        fb.textContent = '✗ غير صحيح — التعليل: ' + item.exp;
+      }
+
+      document.getElementById('quizScoreTracker').textContent = `النتيجة: ${solvedQuizSet.size} / ${quizQuestions.length}`;
+    }
+
+    // Multi-select question (Train 2-1 p.84)
+    function toggleMultiOpt(btn) {
+      btn.classList.remove('correct', 'wrong');
+      btn.classList.toggle('selected-multi');
+    }
+
+    function checkMultiQuiz() {
+      const btns = Array.from(document.querySelectorAll('#multiQuizOpts .quiz-opt-btn'));
+      const selected = btns.filter(b => b.classList.contains('selected-multi')).map(b => b.dataset.val);
+      const fb = document.getElementById('multiQuizFb');
+      fb.style.display = 'block';
+
+      const isExact = selected.length === 2 && selected.includes('1') && selected.includes('3');
+      btns.forEach(b => {
+        b.classList.remove('correct', 'wrong');
+        const val = b.dataset.val;
+        const picked = selected.includes(val);
+        if (picked && (val === '1' || val === '3')) b.classList.add('correct');
+        else if (picked) b.classList.add('wrong');
+      });
+
+      if (isExact) {
+        fb.style.background = 'var(--semantic-nominal-soft)';
+        fb.style.color = '#065F46';
+        fb.textContent = '✓ إجابة صحيحة تمامًا! طرق التقييم الكمي هي: (ب) تحليلات الويب و (د) اختبار A/B. أما اختبار قابلية الاستخدام والمقابلات فهما من طرق التقييم النوعي.';
+      } else {
+        fb.style.background = 'var(--semantic-danger-soft)';
+        fb.style.color = '#991B1B';
+        fb.textContent = '✗ راجع اختياراتك: هناك خياران فقط يعتمدان على الأرقام والمقاييس العددية (تحليلات الويب واختبار A/B).';
+      }
+    }
+
+    // Initialize all interactive modules
+    renderClassifier();
+    renderABState();
+    updateAnalyticsSim();
+    selectDefect('consistency');
+    renderBookstoreTable();
+    buildSchoolPlan();
+    renderQuiz();
+  </script>
+</body>
+</html>
